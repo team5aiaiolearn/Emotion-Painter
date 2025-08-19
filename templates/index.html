@@ -1,0 +1,4680 @@
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeSync AI</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.2.12/marked.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'fa',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+
+  <script type="text/javascript"
+    src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <style>
+      :root {
+        --primary-color: #7c4dff;
+        --secondary-color: #b388ff;
+        --text-primary: #333;
+        --text-secondary: #666;
+        --background-primary: #fff;
+        --background-secondary: #f5f7fb;
+        --background-tertiary: #edf0f7;
+        --ai-message-bg: #f0f4ff;
+        --user-message-bg: #7c4dff;
+        --user-message-text: #fff;
+        --border-color: #e0e0e0;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --animation-speed: 0.3s;
+        --border-radius: 12px;
+        --typing-indicator-color: var(--primary-color);
+      }
+
+      .dark-mode {
+        --primary-color: #9d74ff;
+        --secondary-color: #b388ff;
+        --text-primary: #e0e0e0;
+        --text-secondary: #aaaaaa;
+        --background-primary: #1a1a1a;
+        --background-secondary: #252525;
+        --background-tertiary: #333333;
+        --ai-message-bg: #2d2d3d;
+        --user-message-bg: #9d74ff;
+        --user-message-text: #fff;
+        --border-color: #444;
+        --shadow-color: rgba(0, 0, 0, 0.6);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+        transition: background-color var(--animation-speed),
+          color var(--animation-speed);
+      }
+
+      body {
+        background-color: var(--background-secondary);
+        color: var(--text-primary);
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .code-copy-container {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 10;
+      }
+
+      .code-copy-button {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #ddd;
+        border: none;
+        border-radius: 4px;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .code-copy-button:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+      }
+
+      .code-copy-button.copied {
+        background-color: #4caf50;
+        color: white;
+      }
+
+      .container {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        height: 100vh;
+        padding-left: 50px;
+        padding-right: 50px;
+        box-sizing: border-box;
+        justify-content: center;
+        padding: 0 50px 0 60px;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 0 20px 0 30px;
+        }
+      
+        .app-container {
+          width: 95vw;
+          max-width: none;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 0 10px 0 15px;
+        }
+      
+        .app-container {
+          width: 98vw;
+          height: 95vh;
+        }
+      }
+
+      .app-container {
+        display: flex;
+        flex-direction: row;
+        width: 840px;
+        max-width: 90vw;
+        height: 90vh;
+        background-color: var(--background-primary);
+        border-radius: var(--border-radius);
+        box-shadow: 0 8px 30px var(--shadow-color);
+        overflow: hidden;
+        position: relative;
+      }
+
+      @media (max-width: 768px) {
+        .app-container {
+          width: 95vw;
+          height: 95vh;
+          max-width: none;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .app-container {
+          width: 98vw;
+          height: 98vh;
+          border-radius: 8px;
+        }
+      }
+
+      .sidebar {
+        width: 260px;
+        background-color: var(--background-tertiary);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border-color);
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 200px;
+          padding: 15px;
+        }
+      
+        .logo {
+          font-size: 18px;
+        }
+      
+        .logo i {
+          font-size: 20px;
+        }
+      
+        .settings button {
+          font-size: 12px;
+          padding: 8px 5px;
+        }
+      
+        .settings button i {
+          font-size: 12px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .sidebar {
+          width: 180px;
+          padding: 10px;
+        }
+      
+        .logo {
+          font-size: 16px;
+          margin-bottom: 15px;
+        }
+      
+        .logo i {
+          font-size: 18px;
+        }
+      
+        .settings button {
+          font-size: 11px;
+          padding: 6px 3px;
+        }
+      
+        .settings button i {
+          font-size: 11px;
+        }
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 24px;
+        color: var(--primary-color);
+      }
+
+      .logo i {
+        margin-right: 10px;
+        font-size: 24px;
+      }
+
+      .history-container {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .history-container h3 {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+        padding-left: 5px;
+      }
+
+      .chat-history-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: var(--border-radius);
+        margin-bottom: 5px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        position: relative;
+        overflow: visible;
+      }
+
+      #chat-history span {
+        white-space: nowrap;
+        width: 16ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .chat-history-item:hover {
+        background-color: var(--background-secondary);
+      }
+
+      .chat-history-item.active {
+        background-color: rgba(124, 77, 255, 0.1);
+        font-weight: 500;
+      }
+
+      .chat-history-item i {
+        margin-right: 10px;
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .settings {
+        margin-top: auto;
+        border-top: 1px solid var(--border-color);
+        padding-top: 15px;
+      }
+
+
+      .settings button {
+        display: flex;
+        align-items: center;
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        padding: 10px 5px;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        border-radius: var(--border-radius);
+        font-size: 14px;
+        transition: background-color 0.2s;
+      }
+
+      .settings button:hover {
+        background-color: var(--background-secondary);
+        color: var(--text-primary);
+      }
+
+      .settings button i {
+        margin-right: 10px;
+        width: 16px;
+      }
+
+      .chat-container {
+        flex: 1;
+        min-width: 840px;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--background-primary);
+        padding-left: 20px;
+        padding-right: 240px;
+      }
+
+      @media (max-width: 768px) {
+        .chat-container {
+          min-width: auto;
+          padding-left: 15px;
+          padding-right: 15px;
+        }
+      
+        .chat-header {
+          padding: 10px 15px;
+        }
+      
+        .current-chat-title {
+          font-size: 14px;
+        }
+      
+        .header-actions button {
+          font-size: 14px;
+          padding: 3px;
+        }
+      
+        .messages {
+          padding: 15px 0;
+        }
+      
+        .message {
+          margin: 15px;
+        }
+      
+        .message-content {
+          max-width: 85%;
+          font-size: 14px;
+          padding: 10px 12px;
+        }
+      
+        .input-area {
+          padding: 10px 15px 15px;
+        }
+      
+        .input-container {
+          gap: 8px;
+        }
+      
+        #user-input {
+          font-size: 14px;
+          padding: 10px 12px;
+        }
+      
+        #send-button,
+        #mic-btn,
+        #upload-photo-btn {
+          width: 40px;
+          height: 40px;
+          font-size: 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .chat-container {
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+      
+        .chat-header {
+          padding: 8px 10px;
+        }
+      
+        .current-chat-title {
+          font-size: 12px;
+        }
+      
+        .header-actions button {
+          font-size: 12px;
+          padding: 2px;
+        }
+      
+        .messages {
+          padding: 10px 0;
+        }
+      
+        .message {
+          margin: 10px;
+        }
+      
+        .message-content {
+          max-width: 90%;
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+      
+        .input-area {
+          padding: 8px 10px 12px;
+        }
+      
+        .input-container {
+          gap: 6px;
+        }
+      
+        #user-input {
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+      
+        #send-button,
+        #mic-btn,
+        #upload-photo-btn {
+          width: 35px;
+          height: 35px;
+          font-size: 12px;
+        }
+      }
+
+      .chat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 25px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .current-chat-title {
+        font-weight: 600;
+        font-size: 16px;
+      }
+
+      .header-actions button {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 16px;
+        padding: 5px;
+        border-radius: 5px;
+        transition: color 0.2s, background-color 0.2s;
+      }
+
+      .header-actions button:hover {
+        color: var(--primary-color);
+        background-color: var(--background-tertiary);
+      }
+
+      .header-actions button#regenerate-response {
+        margin-right: 5px;
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 0;
+      }
+
+      .message {
+        display: flex;
+        margin: 25px;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message-content {
+        max-width: 80%;
+        padding: 12px 16px;
+        border-radius: var(--border-radius);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .message.ai {
+        justify-content: flex-start;
+      }
+
+      .message.user {
+        justify-content: flex-end;
+      }
+
+      .message.ai .message-content {
+        background-color: var(--ai-message-bg);
+        color: var(--text-primary);
+        border-radius: var(--border-radius);
+      }
+
+      .message.user .message-content {
+        background-color: var(--user-message-bg);
+        color: var(--user-message-text);
+        border-radius: var(--border-radius);
+      }
+
+      .message.ai .message-content h1 {
+        font-size: 24px;
+        margin: 20px 0 15px;
+        padding-bottom: 12px;
+        border-bottom: 3px solid var(--primary-color);
+        color: var(--primary-color);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .message.ai .message-content h2 {
+        font-size: 20px;
+        margin: 18px 0 12px;
+        color: var(--primary-color);
+        font-weight: 700;
+        border-left: 4px solid var(--primary-color);
+        padding-left: 15px;
+      }
+
+      .message.ai .message-content h3 {
+        font-size: 18px;
+        margin: 16px 0 10px;
+        color: var(--text-primary);
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, transparent 100%);
+        padding: 8px 15px;
+        border-radius: 8px;
+      }
+
+      .message.ai .message-content ul,
+      .message.ai .message-content ol {
+        margin: 15px 0;
+        padding-left: 30px;
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, transparent 100%);
+        border-radius: 12px;
+        padding: 20px 30px;
+      }
+
+      .message.ai .message-content li {
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .message.ai .message-content li:hover {
+        background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .message.ai .message-content ul li::before {
+        content: '•';
+        color: var(--primary-color);
+        font-weight: bold;
+        font-size: 18px;
+        position: absolute;
+        left: -15px;
+        top: 8px;
+      }
+
+      .message.ai .message-content ol {
+        counter-reset: item;
+      }
+
+      .message.ai .message-content ol li {
+        counter-increment: item;
+      }
+
+      .message.ai .message-content ol li::before {
+        content: counter(item) '.';
+        color: var(--primary-color);
+        font-weight: bold;
+        position: absolute;
+        left: -25px;
+        top: 8px;
+      }
+
+      .message.ai .message-content blockquote {
+        border-left: 4px solid var(--primary-color);
+        padding: 15px 20px;
+        margin: 20px 0;
+        color: var(--text-secondary);
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        border-radius: 0 12px 12px 0;
+        font-style: italic;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      .message.ai .message-content blockquote::before {
+        content: '"';
+        font-size: 48px;
+        color: var(--primary-color);
+        position: absolute;
+        top: -10px;
+        left: 10px;
+        opacity: 0.3;
+      }
+
+      .message.ai .message-content table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 20px 0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: 2px solid var(--border-color);
+        background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+        position: relative;
+      }
+
+      .message.ai .message-content table::after {
+        content: '📊';
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 16px;
+        opacity: 0.7;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .message.ai .message-content table:hover::after {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+
+      .message.ai .message-content th,
+      .message.ai .message-content td {
+        border: 1px solid var(--border-color);
+        padding: 15px 20px;
+        text-align: left;
+        transition: all 0.3s ease;
+      }
+
+      .message.ai .message-content th {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 14px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .message.ai .message-content td {
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        color: var(--text-primary);
+        font-weight: 500;
+        font-size: 14px;
+      }
+
+      .message.ai .message-content tr:hover td {
+        background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .message.ai .message-content tr:nth-child(even) td {
+        background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+      }
+
+      /* Responsive table */
+      @media (max-width: 768px) {
+        .message.ai .message-content table {
+          font-size: 12px;
+          margin: 15px 0;
+        }
+      
+        .message.ai .message-content th,
+        .message.ai .message-content td {
+          padding: 10px 12px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .message.ai .message-content table {
+          font-size: 11px;
+          margin: 10px 0;
+        }
+      
+        .message.ai .message-content th,
+        .message.ai .message-content td {
+          padding: 8px 10px;
+        }
+      }
+
+      .message.ai .message-content a {
+        color: var(--primary-color);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, rgba(124, 77, 255, 0.1) 0%, transparent 100%);
+        font-weight: 600;
+        position: relative;
+      }
+
+      .message.ai .message-content a:hover {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(124, 77, 255, 0.3);
+        text-decoration: none;
+      }
+
+      .message.ai .message-content a::before {
+        content: '🔗';
+        margin-right: 5px;
+        font-size: 12px;
+      }
+
+      .hljs-keyword,
+      .hljs-selector-tag,
+      .hljs-addition {
+        color: #c792ea;
+      }
+
+      .hljs-number,
+      .hljs-string,
+      .hljs-doctag,
+      .hljs-regexp {
+        color: #89ca78;
+      }
+
+      .hljs-title,
+      .hljs-section,
+      .hljs-built_in,
+      .hljs-name {
+        color: #e2b93d;
+      }
+
+      .hljs-variable,
+      .hljs-template-variable,
+      .hljs-selector-id,
+      .hljs-class .hljs-title {
+        color: #7fdbca;
+      }
+
+      .hljs-type,
+      .hljs-tag {
+        color: #e06c75;
+      }
+
+      pre::before {
+        content: attr(class);
+        position: absolute;
+        top: 5px;
+        left: 12px;
+        font-size: 12px;
+        color: #aaa;
+        display: none;
+      }
+
+      .message.ai .message-content hr {
+        border: none;
+        height: 1px;
+        background-color: var(--border-color);
+        margin: 15px 0;
+      }
+
+      .typing-indicator {
+        display: flex;
+        padding: 15px 25px;
+      }
+
+      .typing-dot {
+        width: 8px;
+        height: 8px;
+        margin: 0 2px;
+        background-color: var(--typing-indicator-color);
+        border-radius: 50%;
+        opacity: 0.6;
+        animation: typingAnimation 1.5s infinite;
+      }
+
+      .typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typingAnimation {
+        0% {
+          transform: translateY(0px);
+        }
+      
+        25% {
+          transform: translateY(-5px);
+        }
+      
+        50% {
+          transform: translateY(0px);
+        }
+      }
+
+      .input-area {
+        padding: 15px 25px 20px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .input-container {
+        display: flex;
+        position: relative;
+        background-color: var(--background-tertiary);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        gap: 8px;
+        align-items: center;
+      }
+
+      #file-upload-button {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 18px;
+        padding: 15px;
+        cursor: pointer;
+      }
+
+      #file-upload-button:hover {
+        color: var(--primary-color);
+      }
+
+      textarea {
+        flex: 1;
+        border: none;
+        background: none;
+        padding: 15px;
+        font-size: 15px;
+        resize: none;
+        max-height: 150px;
+        color: var(--text-primary);
+        outline: none;
+      }
+
+      textarea::placeholder {
+        color: var(--text-secondary);
+      }
+
+      #send-button,
+      #mic-btn,
+      #upload-photo-btn,
+      #upload-body-btn {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+      }
+
+      #send-button:hover,
+      #mic-btn:hover,
+      #upload-body-btn,
+      #upload-photo-btn:hover {
+        background-color: var(--secondary-color);
+      }
+
+      #send-button i,
+      #mic-btn i,
+      #upload-photo-btn i,
+      #mic-btn span,
+      #upload-body-btn span,
+      #upload-photo-btn span {
+        font-size: 18px;
+      }
+
+      #mic-btn,
+      #upload-photo-btn,
+      #send-button,
+      #upload-body-btn {
+        margin-left: 6px;
+      }
+
+      .disclaimer {
+        font-size: 12px;
+        color: var(--text-secondary);
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      #pending-file-preview {
+        display: none;
+        margin: 10px 0;
+      }
+
+      .intro-message {
+        text-align: center;
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: var(--background-primary);
+        border-radius: var(--border-radius);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .intro-message h1 {
+        color: var(--primary-color);
+        font-size: 28px;
+        margin-bottom: 15px;
+      }
+
+      .intro-message p {
+        color: var(--text-secondary);
+        margin-bottom: 25px;
+        font-size: 16px;
+      }
+
+      .suggestion-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .suggestion-chip {
+        background-color: var(--background-tertiary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .suggestion-chip:hover {
+        background-color: var(--background-secondary);
+        color: var(--primary-color);
+        transform: translateY(-2px);
+      }
+
+      pre {
+        position: relative;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        border-radius: 12px;
+        padding: 20px;
+        padding-top: 45px;
+        overflow-x: auto;
+        margin: 20px 0;
+        border: 2px solid #3e4451;
+        color: #edf0f7;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        font-family: "Fira Code", "Courier New", Courier, monospace;
+      }
+
+      pre::before {
+        content: '💻';
+        position: absolute;
+        top: 10px;
+        left: 15px;
+        font-size: 16px;
+        z-index: 10;
+      }
+
+      code {
+        font-family: "Fira Code", "Courier New", Courier, monospace;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      pre code {
+        white-space: pre;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #edf0f7;
+      }
+
+      :not(pre)>code {
+        background: linear-gradient(135deg, rgba(124, 77, 255, 0.1) 0%, rgba(124, 77, 255, 0.05) 100%);
+        padding: 4px 8px;
+        border-radius: 6px;
+        color: var(--primary-color);
+        font-weight: 600;
+        border: 1px solid rgba(124, 77, 255, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      :not(pre)>code:hover {
+        background: linear-gradient(135deg, rgba(124, 77, 255, 0.2) 0%, rgba(124, 77, 255, 0.1) 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(124, 77, 255, 0.2);
+      }
+
+      .chat-options-button {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 16px;
+        padding: 5px;
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .chat-options-menu {
+        position: absolute;
+        right: 10px;
+        top: 100%;
+        background-color: var(--background-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 8px var(--shadow-color);
+        z-index: 100;
+      }
+
+      .chat-options-item {
+        padding: 8px 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .chat-options-item:hover {
+        background-color: var(--background-secondary);
+      }
+
+      #robot-container {
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        box-shadow: 0 0 18px #9b59b6;
+        overflow: hidden;
+        z-index: 9999;
+      }
+
+      #avatar-img {
+        width: 104%;
+        height: 104%;
+        object-fit: cover;
+        border-radius: 50%;
+        transform: scale(1.1);
+        transition: all 0.5s ease-in-out;
+      }
+
+      .tooltip {
+        position: absolute;
+        background: #966ef1;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-size: 15px;
+        box-shadow: 0 0 12px #966ef1;
+        z-index: 999999;
+        text-align: center;
+        max-width: 260px;
+        animation: fadeIn 0.5s ease;
+        pointer-events: auto;
+      }
+
+      .tooltip .arrow-down {
+        width: 0;
+        height: 0;
+        border-left: 12px solid transparent;
+        border-right: 12px solid transparent;
+        border-top: 12px solid #9d74ff;
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .guide-btn {
+        margin-top: 12px;
+        padding: 6px 14px;
+        background: white;
+        color: #9d74ff;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 0 5px white;
+      }
+
+      .popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        padding: 10px;
+        box-sizing: border-box;
+      }
+
+      .popup-content {
+        background: white;
+        color: #333;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      @media (max-width: 768px) {
+        .popup {
+          padding: 5px;
+        }
+      
+        .popup-content {
+          width: 95%;
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .popup {
+          padding: 2px;
+        }
+      
+        .popup-content {
+          width: 98%;
+          padding: 15px;
+        }
+      }
+
+      .floating-btn {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 8px var(--shadow-color);
+        transition: background-color 0.2s, transform 0.2s;
+        z-index: 9999;
+      }
+
+      .floating-btn:hover {
+        background-color: var(--secondary-color);
+        transform: scale(1.1);
+      }
+
+      .flag-turkey {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 10px;
+      }
+
+      .flag-turkey img {
+        width: 24px;
+        height: 18px;
+        border-radius: 2px;
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+      }
+
+      @media (max-width: 768px) {
+        .flag-turkey {
+          margin-left: 5px;
+        }
+      
+        .flag-turkey img {
+          width: 20px;
+          height: 15px;
+        }
+      }
+
+      .emotion-music-btn {
+        transition: background 0.2s, box-shadow 0.2s;
+        outline: none;
+      }
+
+      .emotion-music-btn:hover {
+        background: #b388ff;
+        box-shadow: 0 4px 16px #7c4dff55;
+      }
+
+      .emotion-ai-music-btn {
+        transition: background 0.2s, box-shadow 0.2s;
+        outline: none;
+      }
+
+      .emotion-ai-music-btn:hover {
+        background: #28a745;
+        box-shadow: 0 4px 16px #34C75955;
+      }
+
+      @media (max-width: 600px) {
+        .input-container {
+          flex-direction: row;
+          gap: 4px;
+          justify-content: space-between;
+          align-items: center;
+        }
+      
+        #send-button,
+        #mic-btn,
+        #upload-photo-btn {
+          min-width: 40px;
+          width: 40px;
+          height: 40px;
+          font-size: 18px;
+          padding: 0;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      
+        #send-button span,
+        #mic-btn span,
+        #upload-photo-btn span {
+          display: none !important;
+        }
+      
+        #user-input {
+          font-size: 16px;
+          padding: 10px;
+          min-height: 40px;
+        }
+      }
+
+      .header-actions button {
+        position: relative;
+      }
+
+      .header-actions button[title]:hover::after {
+        content: attr(title);
+        position: absolute;
+        top: 120%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #7c4dff;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 1000;
+        box-shadow: 0 2px 8px #7c4dff33;
+      }
+
+      .input-container button[title]:hover::after {
+        content: attr(title);
+        position: absolute;
+        top: -38px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #7c4dff;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 1000;
+        box-shadow: 0 2px 8px #7c4dff33;
+      }
+
+      .voice-controls {
+        position: absolute;
+        bottom: 60px;
+        right: 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transform-origin: bottom right;
+        z-index: 1000;
+        min-width: 180px;
+      }
+
+      .voice-controls.hidden {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.3) translateY(30px);
+        pointer-events: none;
+      }
+
+      .voice-controls.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1) translateY(0);
+        pointer-events: all;
+      }
+
+      #main-voice-toggle {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 50%;
+        width: 55px;
+        height: 55px;
+        color: white;
+        cursor: pointer;
+        font-size: 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #main-voice-toggle:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+      }
+
+      #main-voice-toggle:active {
+        transform: translateY(0);
+      }
+
+      #main-voice-toggle::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.6s;
+      }
+
+      #main-voice-toggle:hover::before {
+        left: 100%;
+      }
+
+      #toggleVoice,
+      #startRecording,
+      #stopRecording,
+      #playAudio {
+        padding: 12px 18px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 25px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        text-align: center;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #toggleVoice:hover,
+      #startRecording:hover,
+      #stopRecording:hover:not(:disabled),
+      #playAudio:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+      }
+
+      #toggleVoice:active,
+      #startRecording:active,
+      #stopRecording:active:not(:disabled),
+      #playAudio:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      #stopRecording:disabled,
+      #playAudio:disabled {
+        background: linear-gradient(135deg, #bbb 0%, #999 100%);
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      #stopRecording:disabled:hover,
+      #playAudio:disabled:hover {
+        transform: none;
+        box-shadow: 0 4px 15px rgba(187, 187, 187, 0.3);
+      }
+
+      #toggleVoice {
+        animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.1s both;
+      }
+
+      #startRecording {
+        animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+      }
+
+      #stopRecording {
+        animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s both;
+      }
+
+      #playAudio {
+        animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s both;
+      }
+
+      @keyframes slideInUp {
+        0% {
+          opacity: 0;
+          transform: translateY(40px) scale(0.8);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      #toggleVoice::before,
+      #startRecording::before,
+      #stopRecording::before,
+      #playAudio::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+      }
+
+      #toggleVoice:hover::before,
+      #startRecording:hover::before,
+      #stopRecording:hover:not(:disabled)::before,
+      #playAudio:hover:not(:disabled)::before {
+        left: 100%;
+      }
+
+      @media (max-width: 768px) {
+        .voice-controls {
+          right: 10px;
+          bottom: 80px;
+          left: 10px;
+          flex-direction: column;
+          min-width: auto;
+          padding: 15px;
+        }
+
+        #main-voice-toggle {
+          width: 50px;
+          height: 50px;
+          font-size: 18px;
+        }
+
+        #toggleVoice,
+        #startRecording,
+        #stopRecording,
+        #playAudio {
+          padding: 10px 15px;
+          font-size: 13px;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .voice-controls {
+          background: rgba(30, 30, 30, 0.95);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+      
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modern-modal {
+        background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+      }
+
+      .modal-header {
+        text-align: center;
+        padding: 30px 30px 20px;
+        border-bottom: 1px solid var(--border-color);
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        margin: -1px -1px 0 -1px;
+      }
+
+      .modal-header h3 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .modal-subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin: 0;
+        font-weight: 400;
+      }
+
+      .modern-form {
+        padding: 30px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 768px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+      
+        .modern-modal {
+          max-width: 95vw !important;
+          max-height: 90vh !important;
+          margin: 10px;
+        }
+      
+        .modal-header {
+          padding: 20px 15px 15px;
+        }
+      
+        .modal-header h3 {
+          font-size: 22px;
+        }
+      
+        .modal-subtitle {
+          font-size: 14px;
+        }
+      
+        .modern-form {
+          padding: 20px 15px;
+        }
+      
+        .modern-select,
+        .modern-input {
+          padding: 12px 15px;
+          font-size: 14px;
+        }
+      
+        .form-actions {
+          flex-direction: column;
+          gap: 10px;
+        }
+      
+        .modern-btn {
+          padding: 12px 20px;
+          font-size: 14px;
+        }
+      
+        .depression-scores {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+      
+        .score-item {
+          padding: 15px;
+        }
+      
+        .score-item .score-value {
+          font-size: 24px;
+        }
+      
+        .depression-level {
+          font-size: 24px;
+          padding: 15px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .modern-modal {
+          max-width: 98vw !important;
+          margin: 5px;
+        }
+      
+        .modal-header {
+          padding: 15px 10px 10px;
+        }
+      
+        .modal-header h3 {
+          font-size: 20px;
+        }
+      
+        .modern-form {
+          padding: 15px 10px;
+        }
+      
+        .form-group {
+            margin-bottom: 20px;
+          }
+        
+        .modern-select,
+        .modern-input {
+          padding: 10px 12px;
+          font-size: 13px;
+        }
+      
+        .modern-btn {
+          padding: 10px 15px;
+          font-size: 13px;
+        }
+      
+        .depression-level {
+          font-size: 20px;
+          padding: 12px;
+        }
+      
+        .score-item .score-value {
+          font-size: 20px;
+        }
+      }
+
+      .form-group {
+        margin-bottom: 0;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .modern-select,
+      .modern-input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+        color: var(--text-primary);
+        font-size: 15px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .modern-select:focus,
+      .modern-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(124, 77, 255, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .modern-select:hover,
+      .modern-input:hover {
+        border-color: var(--secondary-color);
+        transform: translateY(-1px);
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        justify-content: center;
+      }
+
+      .modern-btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .modern-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+      }
+
+      .primary-btn {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+      }
+
+      .primary-btn:hover {
+        background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+      }
+
+      .secondary-btn {
+        background: linear-gradient(135deg, #666 0%, #888 100%);
+        color: white;
+      }
+
+      .secondary-btn:hover {
+        background: linear-gradient(135deg, #888 0%, #666 100%);
+      }
+
+      .results-content {
+        padding: 30px;
+        text-align: center;
+      }
+
+      .depression-result {
+        text-align: center;
+        padding: 20px;
+      }
+
+      .depression-level {
+        font-size: 32px;
+        font-weight: 800;
+        margin: 20px 0;
+        padding: 20px;
+        border-radius: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .depression-level::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+        animation: shine 2s infinite;
+      }
+
+      @keyframes shine {
+        0% {
+          transform: translateX(-100%);
+        }
+      
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .depression-level.low {
+        background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+        color: white;
+      }
+
+      .depression-level.medium {
+        background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
+        color: white;
+      }
+
+      .depression-level.high {
+        background: linear-gradient(135deg, #F44336 0%, #EF5350 100%);
+        color: white;
+      }
+
+      .depression-scores {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .score-item {
+        text-align: center;
+        padding: 20px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        border: 2px solid var(--border-color);
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .score-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        border-color: var(--primary-color);
+      }
+
+      .score-item .score-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+      }
+
+      .score-item .score-label {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .recommendations {
+        margin-top: 30px;
+        padding: 25px;
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        border-radius: 16px;
+        border: 2px solid var(--border-color);
+      }
+
+      .recommendations h5 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .recommendations ul {
+        text-align: left;
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .recommendations li {
+        margin-bottom: 10px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--text-primary);
+      }
+
+      .dark-mode .modern-modal {
+        background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+        border-color: #444;
+      }
+
+      .dark-mode .modal-header {
+        background: linear-gradient(135deg, #9d74ff 0%, #b388ff 100%);
+      }
+
+      .dark-mode .modern-select,
+      .dark-mode .modern-input {
+        background: linear-gradient(135deg, #252525 0%, #333333 100%);
+        border-color: #444;
+        color: #e0e0e0;
+      }
+
+      .dark-mode .score-item {
+        background: linear-gradient(135deg, #333333 0%, #252525 100%);
+        border-color: #444;
+      }
+
+      .dark-mode .recommendations {
+        background: linear-gradient(135deg, #333333 0%, #252525 100%);
+        border-color: #444;
+      }
+
+      .modern-analytics-modal {
+        background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(15px);
+        overflow: hidden;
+      }
+
+      .analytics-header {
+        text-align: center;
+        padding: 30px 30px 20px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        margin: -1px -1px 0 -1px;
+      }
+
+      .analytics-header h3 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .analytics-subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin: 0;
+        font-weight: 400;
+      }
+
+      .analytics-content {
+        padding: 30px;
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        border: 2px solid var(--border-color);
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, transparent 30%, rgba(124, 77, 255, 0.1) 50%, transparent 70%);
+        animation: shine 3s infinite;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        border-color: var(--primary-color);
+      }
+
+      .stat-icon {
+        font-size: 32px;
+        margin-bottom: 10px;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      }
+
+      .stat-value {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .charts-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .chart-container {
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        border: 2px solid var(--border-color);
+        border-radius: 16px;
+        padding: 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .chart-container:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary-color);
+      }
+
+      .chart-header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .chart-header h4 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 0 0 5px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .chart-header p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin: 0;
+      }
+
+      .chart-wrapper {  
+        height: 300px;
+        width: 100%;
+      }
+
+      .summary-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .summary-card {
+        background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        border: 2px solid var(--border-color);
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .summary-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary-color);
+      }
+
+      .summary-card h5 {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin: 0 0 15px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .dominant-emotion,
+      .total-emotions {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+      }
+
+      .emotional-insight {
+        font-size: 14px;
+        color: var(--text-primary);
+        line-height: 1.5;
+        font-style: italic;
+      }
+
+      .analytics-actions {
+        text-align: center;
+        padding: 20px 30px 30px;
+        border-top: 1px solid var(--border-color);
+        background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .analytics-actions .modern-btn {
+        min-width: 140px;
+        margin: 5px;
+      }
+
+      @media (max-width: 768px) {
+        .analytics-actions {
+          flex-direction: column;
+          gap: 8px;
+        }
+      
+        .analytics-actions .modern-btn {
+          min-width: 200px;
+          margin: 3px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .modern-analytics-modal {
+          width: 98vw !important;
+          max-height: 95vh !important;
+        }
+      
+        .analytics-header {
+          padding: 20px 15px 15px;
+        }
+      
+        .analytics-header h3 {
+          font-size: 22px;
+        }
+      
+        .analytics-subtitle {
+          font-size: 14px;
+        }
+      
+        .analytics-content {
+          padding: 20px 15px;
+        }
+      
+        .stats-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 10px;
+        }
+      
+        .stat-card {
+          padding: 15px;
+        }
+      
+        .stat-icon {
+          font-size: 24px;
+        }
+      
+        .stat-value {
+          font-size: 18px;
+        }
+      
+        .charts-section {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      
+        .chart-container {
+          padding: 20px;
+        }
+      
+        .chart-wrapper {
+          height: 250px;
+        }
+      
+        .summary-section {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      
+        .stat-card {
+          padding: 12px;
+        }
+      
+        .stat-icon {
+          font-size: 20px;
+        }
+      
+        .stat-value {
+          font-size: 16px;
+        }
+      
+        .chart-wrapper {
+          height: 200px;
+        }
+      }
+
+      .dark-mode .modern-analytics-modal {
+        background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+        border-color: #444;
+      }
+
+      .dark-mode .analytics-header {
+        background: linear-gradient(135deg, #9d74ff 0%, #b388ff 100%);
+      }
+
+      .dark-mode .stat-card,
+      .dark-mode .chart-container,
+      .dark-mode .summary-card {
+        background: linear-gradient(135deg, #333333 0%, #252525 100%);
+        border-color: #444;
+      }
+
+      .dark-mode .analytics-actions {
+        background: linear-gradient(135deg, #252525 0%, #333333 100%);
+        border-color: #444;
+      }
+
+
+      .depression-actions {
+        text-align: center;
+        padding: 20px 30px 30px;
+        border-top: 1px solid var(--border-color);
+        background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .depression-actions .modern-btn {
+        min-width: 150px;
+      }
+
+      @media (max-width: 768px) {
+        .depression-actions {
+          flex-direction: column;
+          gap: 10px;
+        }
+      
+        .depression-actions .modern-btn {
+          min-width: 200px;
+        }
+      }
+
+      .dark-mode .depression-actions {
+        background: linear-gradient(135deg, #252525 0%, #333333 100%);
+        border-color: #444;
+      }
+
+      .modal-close-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        width: 35px;
+        height: 35px;
+        border: none;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        z-index: 1000;
+      }
+
+      .modal-close-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.1);
+      }
+
+      .modal-close-btn:active {
+        transform: scale(0.95);
+      }
+
+
+      .modern-analytics-modal {
+        position: relative;
+      }
+
+      .paint-btn {
+          background-color: transparent;
+          color: white; 
+          border: none;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 16px;
+          padding: 8px 12px;
+          transition: transform 0.2s ease, color 0.2s ease;
+      }
+
+      .paint-btn i {
+          color: inherit; 
+      }
+
+      .paint-btn:hover {
+          transform: scale(1.05);
+          color: #ffcc00; 
+      }
+
+      .paint-btn {
+          background-color: transparent;
+          color: white; 
+          border: none;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 16px;
+          padding: 8px 12px;
+          transition: transform 0.2s ease, color 0.2s ease;
+      }
+
+      .paint-btn i {
+          color: inherit; 
+      }
+
+      .paint-btn a {
+          color: inherit;
+          text-decoration: none; 
+      }
+
+      .paint-btn:hover {
+          transform: scale(1.05);
+          color: #ffcc00;
+      }
+      .paint-btn {
+          background-color: transparent;
+          color: white;
+          border: none;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 1px; 
+          font-size: 16px;
+          padding: 8px 12px;
+          transition: transform 0.2s ease, color 0.2s ease;
+      }
+
+      .paint-btn i {
+          color: inherit;
+      }
+
+      .paint-btn a {
+          color: inherit;
+          text-decoration: none;
+      }
+
+      .paint-btn:hover {
+          transform: scale(1.05);
+          color: #ffcc00;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .flag-usa {
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+      }
+
+      .flag-usa img {
+        width: 24px;
+        height: 18px;
+        object-fit: cover;
+      }
+
+
+
+</style>
+
+<div id="google_translate_element" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999;">
+</div>
+
+<div class="container">
+  <div class="app-container">
+    <div class="sidebar">
+      <div class="logo">
+        <i class="fas fa-robot"></i>
+        <span>VibeSync</span>
+      </div>
+      
+      <div class="settings">
+        <button id="show-charts">
+          <i class="fas fa-chart-bar"></i>
+          <span>View Emotion Analytics</span>
+        </button>
+        
+        <button id="depression-analysis">
+          <i class="fas fa-brain"></i>
+          <span>Depression Analysis</span>
+        </button>
+        
+        <button id="toggle-theme">
+          <i class="fas fa-moon"></i>
+          <span>Dark Mode</span>
+        </button>
+        
+        <button id="toggle-translate">
+          <i class="fas fa-globe"></i>
+          <span>Translate</span>
+        </button>
+        
+        <button id="clear-history">
+          <i class="fas fa-trash"></i>
+          <span>Clear History</span>
+        </button>
+        
+        <button id="show-guide">
+          <i class="fas fa-info-circle"></i>
+          <span>Guide</span>
+        </button>
+        
+        <button id="paint-class-btn" class="paint-btn">
+          <i class="fas fa-paint-brush"></i>
+          <a href="http://127.0.0.1:5001">
+            <span>Paint Class</span>
+          </a>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="current-chat-title" id="current-chat-title">
+          New Conversation
+        </div>
+        
+        <div class="header-actions">
+          <button id="regenerate-response" title="Regenerate response">
+            <i class="fas fa-sync"></i>
+          </button>
+          
+          <button id="stop-response" title="Stop generating" style="display: none">
+            <i class="fas fa-stop"></i>
+          </button>
+          
+          <button id="export-chat" title="Export conversation">
+            <i class="fas fa-download"></i>
+          </button>
+          
+          <button id="export-chat-json" title="Export as JSON">
+            <i class="fas fa-file-code"></i>
+          </button>
+          
+          <div class="flag-usa">
+            <img src="https://flagcdn.com/24x18/us.png" alt="USA Flag" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="messages" id="messages">
+        <div class="intro-message">
+          <h1>Welcome to VibeSync AI</h1>
+          <p>
+            You can chat with the bot in any language you like 🌍.
+            Whenever you want to analyze your feelings, just send an "X".
+            It can sense emotions from your voice 🎙️ and photos 📷, and shows your emotional journey in stunning charts 📊
+          </p>
+        </div>
+      </div>
+      
+      <div class="input-area">
+        <div id="chatOutput"></div>
+        <audio id="audioPlayer" controls style="display: none;"></audio>
+      </div>
+      
+      <div id="voice-buttons-container" class="voice-controls hidden">
+        <button id="toggleVoice">Enable Voice</button>
+        <button id="startRecording">Start Recording</button>
+        <button id="stopRecording" disabled>Stop Recording</button>
+        <button id="playAudio" disabled>Play Response</button>
+      </div>
+      
+      <div class="input-container" style="margin-bottom: 20px;">
+        <textarea id="user-input" placeholder="Type your message here..." rows="1"></textarea>
+        
+        <button id="send-button" title="Send Message">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+        
+        <button id="mic-btn" title="Record Audio">
+          <i class="fas fa-microphone"></i>
+        </button>
+        
+        <button id="upload-photo-btn" title="Upload Photo" type="button">
+          <i class="fas fa-camera"></i>
+        </button>
+        
+        <button id="main-voice-toggle" title="Voice Control" style="width: 45px; height: 45px;">
+          <i class="fas fa-volume-up"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="robot-container">
+  <img id="avatar-img" src="/static/unamused.gif" alt="Avatar" />
+</div>
+
+<div class="guide-tooltips">
+  <div id="voice-guide" class="tooltip" style="display: none; right: 130px; bottom: 100px;">
+    🎤 Talk to this button so we can analyze your feelings.
+    <div class="arrow-down"></div>
+    <button class="guide-btn" id="guide-btn-voice">Ok</button>
+  </div>
+
+  <div id="text-guide" class="tooltip" style="display: none;">
+    📝 Enter just 5 messages to get a complete analysis of your feelings.
+    <div class="arrow-down"></div>
+    <button class="guide-btn" id="guide-btn-text">Ok</button>
+  </div>
+
+  <div id="photo-guide" class="tooltip" style="display: none; right: 210px; bottom: 100px;">
+    🖼 Use this button to send a photo to have your face analyzed.
+    <div class="arrow-down"></div>
+    <button class="guide-btn" id="guide-btn-photo">Ok</button>
+  </div>
+</div>
+
+
+
+<script>
+document.getElementById('main-voice-toggle').addEventListener('click', function() {
+  const voiceControls = document.getElementById('voice-buttons-container');
+  const toggleBtn = this;
+  
+  if (voiceControls.classList.contains('hidden')) {
+    voiceControls.classList.remove('hidden');
+    voiceControls.classList.add('visible');
+    toggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+    toggleBtn.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)';
+  } else {
+    voiceControls.classList.remove('visible');
+    voiceControls.classList.add('hidden');
+    toggleBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+    toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+  }
+});
+
+document.addEventListener('click', function(e) {
+  const voiceControls = document.getElementById('voice-buttons-container');
+  const toggleBtn = document.getElementById('main-voice-toggle');
+  
+  if (!voiceControls.contains(e.target) && !toggleBtn.contains(e.target)) {
+    if (voiceControls.classList.contains('visible')) {
+      voiceControls.classList.remove('visible');
+      voiceControls.classList.add('hidden');
+      toggleBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+      toggleBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+    }
+  }
+});
+</script>
+
+<div id="guide-toast" style="
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(90deg, #9d74ff, #9d74ff);
+  color: white;
+  padding: 16px 20px;
+  font-size: 15px;
+  text-align: center;
+  z-index: 99999;
+  box-shadow: 0 0 20px #9d74ff;
+  border-bottom: 2px solid white;
+  animation: slideDown 0.4s ease forwards;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+">
+  🤖Chat with the bot, send X, or use audio and video to analyze emotions!
+</div>
+
+<script src="/static/js/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/css/fonts.css">
+
+<script>
+let voiceEnabled = false;
+let mediaRecorder = null;
+let audioChunks = [];
+const audioPlayer = document.getElementById('audioPlayer');
+const playAudioButton = document.getElementById('playAudio');
+const startRecordingButton = document.getElementById('startRecording');
+const stopRecordingButton = document.getElementById('stopRecording');
+
+document.getElementById('toggleVoice').addEventListener('click', () => {
+  voiceEnabled = !voiceEnabled;
+  document.getElementById('toggleVoice').textContent = voiceEnabled ? 'Disable Voice' : 'Enable Voice';
+  console.log('Voice enabled:', voiceEnabled);
+  if (!voiceEnabled) {
+    playAudioButton.disabled = true;
+    audioPlayer.src = '';
+  }
+});
+
+startRecordingButton.addEventListener('click', async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
+    audioChunks = [];
+
+    mediaRecorder.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        audioChunks.push(event.data);
+        console.log('Audio chunk received, size:', event.data.size);
+      }
+    };
+
+    mediaRecorder.onstop = async () => {
+      try {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        console.log('Audio blob size:', audioBlob.size);
+        const formData = new FormData();
+        formData.append('file', audioBlob, 'recording.webm');
+        formData.append('voice_enabled', voiceEnabled.toString());
+        formData.append('lang', 'en');
+
+        console.log('Sending audio to server, voice_enabled:', voiceEnabled);
+        const response = await fetch('/voice-chat-gpt', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        console.log('Server response:', data);
+
+        if (data.error) {
+          alert(data.error);
+          return;
+        }
+
+        if (data.transcribed_text) {
+          addMessage(data.transcribed_text, 'user');
+        }
+
+        if (data.text) {
+          addMessage(data.text, 'bot');
+        }
+
+        if (voiceEnabled && data.audio) {
+          console.log('Base64 audio length:', data.audio.length);
+          audioPlayer.src = `data:audio/mp3;base64,${data.audio}`;
+          playAudioButton.disabled = false;
+          audioPlayer.load();
+          
+          audioPlayer.onloadeddata = () => {
+            console.log('Audio loaded successfully');
+            audioPlayer.play().catch(err => {
+              console.error('Auto-play error:', err);
+              alert('Auto-play failed. Please use the Play Response button.');
+            });
+          };
+          
+          audioPlayer.onerror = (e) => {
+            console.error('Audio player error:', audioPlayer.error);
+            console.error('Error details:', e);
+            alert('Failed to load audio. Please try again or use the Play Response button.');
+          };
+        } else {
+          console.warn('No audio received or voice disabled:', { voiceEnabled, audio: !!data.audio });
+          playAudioButton.disabled = true;
+        }
+
+        audioChunks = [];
+        startRecordingButton.disabled = false;
+        stopRecordingButton.disabled = true;
+      } catch (error) {
+        console.error('Fetch error:', error);
+        alert('Failed to connect to server. Please try again.');
+        startRecordingButton.disabled = false;
+        stopRecordingButton.disabled = true;
+      }
+    };
+
+    mediaRecorder.start(1000);
+    console.log('Recording started');
+    startRecordingButton.disabled = true;
+    stopRecordingButton.disabled = false;
+  } catch (error) {
+    console.error('Error starting recording:', error);
+    alert('Failed to access microphone. Please check permissions and try again.');
+  }
+});
+
+stopRecordingButton.addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    console.log('Recording stopped');
+  } else {
+    console.warn('MediaRecorder is not initialized or already stopped');
+    startRecordingButton.disabled = false;
+    stopRecordingButton.disabled = true;
+  }
+});
+
+playAudioButton.addEventListener('click', () => {
+  audioPlayer.play().catch(err => {
+    console.error('Manual playback error:', err);
+    alert('Failed to play audio. Please try again.');
+  });
+});
+</script>
+
+<div id="charts-popup" class="popup" style="display: none;">
+  <div class="popup-content modern-analytics-modal" style="width: 95vw; max-width: 900px; max-height: 90vh;">
+    <button class="modal-close-btn" id="close-charts-x">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="analytics-header">
+      <h3>📊 Emotion Analytics Dashboard</h3>
+      <p class="analytics-subtitle">Comprehensive analysis of your emotional journey</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function closeChartsModal() {
+  document.getElementById('charts-popup').style.display = 'none';
+}
+
+document.getElementById('close-charts-x').addEventListener('click', closeChartsModal);
+document.getElementById('close-charts-popup').addEventListener('click', closeChartsModal);
+
+document.getElementById('charts-popup').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('charts-popup')) {
+    closeChartsModal();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('charts-popup').style.display !== 'none') {
+    closeChartsModal();
+  }
+});
+</script>
+
+  </script>
+        <div class="analytics-content">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">😊</div>
+              <div class="stat-value" id="joy-count">0</div>
+              <div class="stat-label">Joy</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">😢</div>
+              <div class="stat-value" id="sadness-count">0</div>
+              <div class="stat-label">Sadness</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">😠</div>
+              <div class="stat-value" id="anger-count">0</div>
+              <div class="stat-label">Anger</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">😨</div>
+              <div class="stat-value" id="fear-count">0</div>
+              <div class="stat-label">Fear</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🤢</div>
+              <div class="stat-value" id="disgust-count">0</div>
+              <div class="stat-label">Disgust</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">😐</div>
+              <div class="stat-value" id="neutral-count">0</div>
+              <div class="stat-label">Neutral</div>
+            </div>
+          </div>
+          <div class="charts-section">
+            <div class="chart-container">
+              <div class="chart-header">
+                <h4>📈 Emotion Trends</h4>
+                <p>Bar chart showing emotion frequency</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-container">
+              <div class="chart-header">
+                <h4>🥧 Emotion Distribution</h4>
+                <p>Pie chart showing emotion percentages</p>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="pieChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="summary-section">
+            <div class="summary-card">
+              <h5>🎯 Most Common Emotion</h5>
+              <div class="dominant-emotion" id="dominant-emotion">-</div>
+            </div>
+            <div class="summary-card">
+              <h5>📊 Total Emotions Detected</h5>
+              <div class="total-emotions" id="total-emotions">0</div>
+            </div>
+            <div class="summary-card">
+              <h5>💡 Emotional Insight</h5>
+              <div class="emotional-insight" id="emotional-insight">Start chatting to see insights!</div>
+            </div>
+          </div>
+        </div>
+        <div class="analytics-actions">
+          <button id="export-charts-png" class="modern-btn secondary-btn">
+            <i class="fas fa-download"></i>
+            Export as PNG
+          </button>
+          <button id="export-charts-pdf" class="modern-btn secondary-btn">
+            <i class="fas fa-file-pdf"></i>
+            Export as PDF
+          </button>
+          <button id="export-charts-csv" class="modern-btn secondary-btn">
+            <i class="fas fa-file-csv"></i>
+            Export as CSV
+          </button>
+          <button id="close-charts-popup" class="modern-btn primary-btn">
+            <i class="fas fa-times"></i>
+            Close Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Depression Analysis Modal -->
+    <div id="depression-modal" class="popup" style="display: none;">
+      <div class="popup-content modern-modal"
+        style="max-width: 700px; max-height: 85vh; overflow-y: auto; width: 90vw;">
+        <div class="modal-header">
+          <h3>🧠 Depression Analysis</h3>
+          <p class="modal-subtitle">Please answer the following questions to analyze your depression level</p>
+        </div>
+        <form id="depression-form" class="modern-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Gender</label>
+              <select name="gender" required class="modern-select">
+                <option value="">Select gender</option>
+                <option value="0">Female</option>
+                <option value="1">Male</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Education Level</label>
+              <select name="education" required class="modern-select">
+                <option value="">Select education</option>
+                <option value="0">Illiterate</option>
+                <option value="1">Cycle</option>
+                <option value="2">Diploma</option>
+                <option value="3">Bachelor</option>
+                <option value="4">Master</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Job Type</label>
+              <select name="job" required class="modern-select">
+                <option value="">Select job type</option>
+                <option value="0">Housewife</option>
+                <option value="1">Employee</option>
+                <option value="2">Teacher</option>
+                <option value="3">Freelancer</option>
+                <option value="4">Unemployed</option>
+                <option value="5">Worker</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" name="age" min="15" max="100" required placeholder="Enter your age"
+                class="modern-input">
+            </div>
+            <div class="form-group">
+              <label>Marital Status</label>
+              <select name="marital" required class="modern-select">
+                <option value="">Select status</option>
+                <option value="0">Single</option>
+                <option value="1">Married</option>
+                <option value="2">Divorced</option>
+                <option value="3">Widowed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Children Count</label>
+              <input type="number" name="children" min="0" max="10" required placeholder="Number of children"
+                class="modern-input">
+            </div>
+            <div class="form-group">
+              <label>Sports Activity</label>
+              <select name="sport" required class="modern-select">
+                <option value="">Select activity level</option>
+                <option value="0">Low</option>
+                <option value="1">Sometimes</option>
+                <option value="2">Professional</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Music Interest</label>
+              <select name="music" required class="modern-select">
+                <option value="">Select interest level</option>
+                <option value="0">Low</option>
+                <option value="1">Medium</option>
+                <option value="2">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Faith Level</label>
+              <select name="faith" required class="modern-select">
+                <option value="">Select faith level</option>
+                <option value="0">Low</option>
+                <option value="1">Medium</option>
+                <option value="2">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Travel Frequency</label>
+              <select name="travel" required class="modern-select">
+                <option value="">Select frequency</option>
+                <option value="0">Low</option>
+                <option value="1">Medium</option>
+                <option value="2">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Financial Status</label>
+              <select name="financial" required class="modern-select">
+                <option value="">Select status</option>
+                <option value="0">Low</option>
+                <option value="1">Medium</option>
+                <option value="2">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="modern-btn primary-btn">
+              <i class="fas fa-brain"></i>
+              Analyze Depression
+            </button>
+            <button type="button" id="close-depression-modal" class="modern-btn secondary-btn">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="depression-results-modal" class="popup" style="display: none;">
+      <div class="popup-content modern-modal" style="width: 90vw; max-width: 600px;">
+        <div class="modal-header">
+          <h3>📊 Depression Analysis Results</h3>
+        </div>
+        <div id="depression-results-content" class="results-content">
+        </div>
+        <div class="depression-actions">
+          <button id="export-depression-pdf" class="modern-btn secondary-btn">
+            <i class="fas fa-file-pdf"></i>
+            Export as PDF
+          </button>
+          <button id="export-depression-txt" class="modern-btn secondary-btn">
+            <i class="fas fa-file-alt"></i>
+            Export as TXT
+          </button>
+          <button id="close-depression-results" class="modern-btn primary-btn">
+            <i class="fas fa-check"></i>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+    
+  <script>
+
+
+      const toggleThemeButton = document.getElementById("toggle-theme");
+      let currentTheme = localStorage.getItem("theme") || "light";
+
+      if (currentTheme === "dark") {
+        document.body.classList.add("dark-mode");
+        toggleThemeButton.innerHTML =
+          '<i class="fas fa-sun"></i><span>Light Mode</span>';
+      }
+
+      toggleThemeButton.addEventListener("click", () => {
+        if (currentTheme === "light") {
+          document.body.classList.add("dark-mode");
+          currentTheme = "dark";
+          toggleThemeButton.innerHTML =
+            '<i class="fas fa-sun"></i><span>Light Mode</span>';
+        } else {
+          document.body.classList.remove("dark-mode");
+          currentTheme = "light";
+          toggleThemeButton.innerHTML =
+            '<i class="fas fa-moon"></i><span>Dark Mode</span>';
+        }
+        localStorage.setItem("theme", currentTheme);
+      });
+
+
+      function clearAllHistory() {
+        if (
+          confirm("Are you sure you want to clear all chat history? This cannot be undone.")
+        ) {
+          chatHistory = {};
+          localStorage.removeItem("chatHistory");
+
+        }
+      }
+
+      const clearHistoryButton = document.getElementById("clear-history");
+      clearHistoryButton.addEventListener("click", clearAllHistory);
+
+
+      let chatHistory = JSON.parse(localStorage.getItem("chatHistory")) || {};
+      let currentChatId = null;
+
+      function createNewChat() {
+        const chatId = "chat_" + Date.now();
+
+        chatHistory[chatId] = {
+          id: chatId,
+          title: "New Conversation",
+          timestamp: Date.now(),
+          messages: []
+        };
+
+        currentChatId = chatId;
+        currentChatTitle.textContent = "New Conversation";
+
+        document.querySelectorAll(".suggestion-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            userInput.value = chip.textContent;
+            handleSendMessage();
+          });
+        });
+
+        saveChatHistory();
+        updateChatHistorySidebar();
+
+        pendingFile = null;
+        const previewContainer = document.getElementById("pending-file-preview");
+        if (previewContainer) {
+          previewContainer.innerHTML = "";
+          previewContainer.style.display = "none";
+        }
+      }
+
+
+
+
+      document.getElementById("toggle-translate").addEventListener("click", () => {
+
+        const gEl = document.getElementById("google_translate_element");
+        gEl.style.display = "block";
+
+        const tryToShowTranslator = () => {
+          const combo = document.querySelector(".goog-te-combo");
+
+          if (combo) {
+            combo.style.display = "inline-block";
+            combo.style.fontSize = "14px";
+            combo.style.zIndex = "999999";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            combo.focus();
+          } else {
+            setTimeout(tryToShowTranslator, 500);
+          }
+        };
+
+        tryToShowTranslator();
+      });
+
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const savedLang = localStorage.getItem("userLang");
+        if (savedLang) {
+          userLang = savedLang;
+          translateUI(userLang);
+        }
+      });
+
+
+      document.addEventListener("DOMContentLoaded", () => {
+
+
+
+        let guideStep = 0;
+        let isFirstMessageSent = false;
+        const userInput = document.getElementById("user-input");
+        const sendButton = document.getElementById("send-button");
+        const micButton = document.getElementById("mic-btn");
+        const uploadPhotoBtn = document.getElementById("upload-photo-btn");
+        const messagesContainer = document.getElementById("messages");
+        const avatar = document.getElementById("avatar-img");
+        const uploadBodyBtn = document.getElementById("upload-body-btn");
+        const voiceGuide = document.getElementById("voice-guide");
+        const textGuide = document.getElementById("text-guide");
+        const photoGuide = document.getElementById("photo-guide");
+        const guideBtnVoice = document.getElementById("guide-btn-voice");
+        const guideBtnText = document.getElementById("guide-btn-text");
+        const guideBtnPhoto = document.getElementById("guide-btn-photo");
+
+        function showGuide() {
+          if (isFirstMessageSent) {
+            voiceGuide.style.display = "none";
+            textGuide.style.display = "none";
+            photoGuide.style.display = "none";
+            return;
+          }
+
+          if (guideStep === 0) {
+            voiceGuide.style.display = "block";
+            textGuide.style.display = "none";
+            photoGuide.style.display = "none";
+          } else if (guideStep === 1) {
+            voiceGuide.style.display = "none";
+            textGuide.style.display = "block";
+            photoGuide.style.display = "none";
+          } else if (guideStep === 2) {
+            voiceGuide.style.display = "none";
+            textGuide.style.display = "none";
+            photoGuide.style.display = "block";
+          } else {
+            voiceGuide.style.display = "none";
+            textGuide.style.display = "none";
+            photoGuide.style.display = "none";
+          }
+        }
+
+        function positionTooltip(tooltip, targetElement, offsetY = 10) {
+          const targetRect = targetElement.getBoundingClientRect();
+          const tooltipRect = tooltip.getBoundingClientRect();
+          const scrollX = window.scrollX || window.pageXOffset;
+          const scrollY = window.scrollY || window.pageYOffset;
+
+          const targetCenterX = targetRect.left + targetRect.width / 2 + scrollX;
+          const tooltipX = targetCenterX - tooltipRect.width / 2;
+
+          const tooltipY = targetRect.top - tooltipRect.height - offsetY + scrollY;
+
+          const bodyGuide = document.getElementById("body-guide");
+          const guideBtnBody = document.getElementById("guide-btn-body");
+
+          tooltip.style.left = `${tooltipX}px`;
+          tooltip.style.top = `${tooltipY}px`;
+
+          const arrow = tooltip.querySelector('.arrow-down');
+          const arrowX = targetCenterX - tooltipX - 12;
+          arrow.style.left = `${arrowX}px`;
+          arrow.style.transform = 'translateX(0)';
+        }
+
+        function showGuide() {
+          if (isFirstMessageSent) {
+            voiceGuide.style.display = 'none';
+            textGuide.style.display = 'none';
+            photoGuide.style.display = 'none';
+            return;
+          }
+
+          const micBtn = document.getElementById('mic-btn');
+          const sendBtn = document.getElementById('send-button');
+          const photoBtn = document.getElementById('upload-photo-btn');
+
+          if (guideStep === 0) {
+            voiceGuide.style.display = 'block';
+            textGuide.style.display = 'none';
+            photoGuide.style.display = 'none';
+            positionTooltip(voiceGuide, micBtn, 20);
+          } else if (guideStep === 1) {
+            voiceGuide.style.display = 'none';
+            textGuide.style.display = 'block';
+            photoGuide.style.display = 'none';
+            positionTooltip(textGuide, sendBtn, 20);
+          } else if (guideStep === 2) {
+            voiceGuide.style.display = 'none';
+            textGuide.style.display = 'none';
+            photoGuide.style.display = 'block';
+            positionTooltip(photoGuide, photoBtn, 20);
+          } else {
+            voiceGuide.style.display = 'none';
+            textGuide.style.display = 'none';
+            photoGuide.style.display = 'none';
+          }
+        }
+
+        window.addEventListener('resize', () => {
+          if (guideStep === 0) {
+            positionTooltip(voiceGuide, document.getElementById('mic-btn'), 20);
+          } else if (guideStep === 1) {
+            positionTooltip(textGuide, document.getElementById('send-button'), 20);
+          } else if (guideStep === 2) {
+            positionTooltip(photoGuide, document.getElementById('upload-photo-btn'), 20);
+          }
+        });
+
+        window.addEventListener('scroll', () => {
+          if (guideStep === 0) {
+            positionTooltip(voiceGuide, document.getElementById('mic-btn'), 20);
+          } else if (guideStep === 1) {
+            positionTooltip(textGuide, document.getElementById('send-button'), 20);
+          } else if (guideStep === 2) {
+            positionTooltip(photoGuide, document.getElementById('upload-photo-btn'), 20);
+          }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+          showGuide();
+
+          guideBtnVoice.addEventListener('click', () => {
+            guideStep = 1;
+            showGuide();
+          });
+
+          guideBtnText.addEventListener('click', () => {
+            guideStep = 2;
+            showGuide();
+          });
+
+          guideBtnPhoto.addEventListener('click', () => {
+            guideStep = 3;
+            showGuide();
+          });
+
+          guideBtnBody.addEventListener("click", () => {
+            guideStep = 4;
+            showGuide();
+          });
+
+        });
+
+        showGuide();
+
+        guideBtnVoice.addEventListener("click", () => {
+          guideStep = 1;
+          showGuide();
+        });
+
+        guideBtnText.addEventListener("click", () => {
+          guideStep = 2;
+          showGuide();
+        });
+
+        guideBtnPhoto.addEventListener("click", () => {
+          guideStep = 3;
+          showGuide();
+        });
+
+        const emotionMap = {
+          happy: 'happy.gif',
+          calm: 'happy.gif',
+          disgust: 'angry.gif',
+          anger: 'angry.gif',
+          joy: 'joy.gif',
+          sadness: 'sad.gif',
+          surprised: 'surprised.gif',
+          neutral: 'unamused.gif',
+          fear: 'surprised.gif'
+        };
+
+        function updateAvatarEmotion(emotion) {
+          const fileName = emotionMap[emotion.toLowerCase()] || 'unamused.gif';
+          avatar.src = `/static/${fileName}`;
+        }
+
+        function addMessageToUI(sender, text) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = `message ${sender}`;
+          const messageContent = document.createElement("div");
+          messageContent.className = "message-content";
+          messageContent.textContent = text;
+          messageDiv.appendChild(messageContent);
+          messagesContainer.appendChild(messageDiv);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+          
+          if (sender === "robot" && (text.includes("Emotion:") || text.includes("احساس:") || text.includes("Dominant Emotion:") || text.includes("🖼 Emotion:") || text.includes("🎤 Emotion:"))) {
+          let emotion = null;
+          const regex = /Emotion:\s*([a-zA-Zآ-ی]+)/i;
+          const match = text.match(regex);
+          if (match && match[1]) {
+              emotion = match[1].toLowerCase();
+          } else {
+              const regex2 = /Dominant Emotion:\s*([a-zA-Zآ-ی]+)/i;
+              const match2 = text.match(regex2);
+              if (match2 && match2[1]) emotion = match2[1].toLowerCase();
+          }
+          if (emotion) {
+              addEmotionMusicIcon(emotion, messageContent);
+          }
+        }
+      }
+      
+        function addFileToUI(fileUrl, tag = 'img') {
+          const html = tag === 'img'
+            ? `<img src="${fileUrl}" style="max-width: 200px; border-radius: 10px; margin-top: 10px;" />`
+            : `<audio controls src="${fileUrl}" style="max-width: 240px; margin-top: 10px;"></audio>`;
+          const wrapper = document.createElement("div");
+          wrapper.className = "message user";
+          const content = document.createElement("div");
+          content.className = "message-content";
+          content.innerHTML = html;
+          wrapper.appendChild(content);
+          messagesContainer.appendChild(wrapper);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+
+        function addMessage(text, sender) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = `message ${sender}`;
+          const messageContent = document.createElement("div");
+          messageContent.className = "message-content";
+          messageContent.textContent = text;
+          messageDiv.appendChild(messageContent);
+          messagesContainer.appendChild(messageDiv);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+          if (sender === "robot" && text.includes("Emotion: ")) {
+            const emotion = text.split("Emotion: ")[1].trim().toLowerCase();
+            updateAvatarEmotion(emotion);
+          }
+
+          setTimeout(() => {
+            const tables = messageContent.querySelectorAll('table');
+            tables.forEach(table => {
+              table.addEventListener('click', () => {
+                exportTableAsCSV(table);
+              });
+            });
+          }, 100);
+        }
+
+        function exportTableAsCSV(table) {
+          try {
+            const rows = Array.from(table.querySelectorAll('tr'));
+            const csvContent = rows.map(row => {
+              const cells = Array.from(row.querySelectorAll('th, td'));
+              return cells.map(cell => `"${cell.textContent.trim()}"`).join(',');
+            }).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = 'table-data.csv';
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+          } catch (error) {
+            alert('Error exporting table: ' + error.message);
+          }
+        }
+
+        function saveChatHistory() {
+          localStorage.setItem("chatHistory", JSON.stringify(chatHistory));
+          updateChatHistorySidebar();
+        }
+
+        function updateChatHistorySidebar() {
+          chatHistoryContainer.innerHTML = "";
+
+          const sortedChatIds = Object.keys(chatHistory).sort((a, b) => {
+            return chatHistory[b].timestamp - chatHistory[a].timestamp;
+          });
+
+          sortedChatIds.forEach((chatId) => {
+            const chat = chatHistory[chatId];
+            const chatItem = document.createElement("div");
+            chatItem.className = `chat-history-item ${chatId === currentChatId ? "active" : ""}`;
+            chatItem.dataset.chatId = chatId;
+
+            const icon = document.createElement("i");
+            icon.className = "fas fa-comment";
+            const titleSpan = document.createElement("span");
+            titleSpan.textContent = chat.title;
+
+            chatItem.appendChild(icon);
+            chatItem.appendChild(titleSpan);
+
+            chatItem.addEventListener("click", () => {
+              loadChat(chatId);
+            });
+
+            let stopGeneration = false;
+
+            function showTypingIndicator() {
+              const typingDiv = document.createElement("div");
+              typingDiv.className = "typing-indicator";
+              typingDiv.id = "typing-indicator";
+
+              for (let i = 0; i < 3; i++) {
+                const dot = document.createElement("div");
+                dot.className = "typing-dot";
+                typingDiv.appendChild(dot);
+              }
+
+              messagesContainer.appendChild(typingDiv);
+              messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            function removeTypingIndicator() {
+              const typingIndicator = document.getElementById("typing-indicator");
+              if (typingIndicator) {
+                typingIndicator.remove();
+              }
+            }
+
+            async function getAIResponse(chatId) {
+              try {
+                const lastMessage = chatHistory[chatId].messages.slice(-1)[0].content;
+                const response = await fetch("/chat", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ message: lastMessage }),
+                });
+                const data = await response.json();
+                if (data.response) {
+                  addMessage(data.response, "robot");
+                  return data.response;
+                } else {
+                  throw new Error(data.error || "Failed to get response");
+                }
+              } catch (error) {
+                throw error;
+              }
+            }
+
+            function exportCurrentChat() {
+              if (!chatHistory[currentChatId]) return;
+
+              const chat = chatHistory[currentChatId];
+              let exportText = `# ${chat.title}\n\n`;
+
+              chat.messages.forEach((message) => {
+                const role = message.role === "user" ? "You" : "VibeSync AI";
+                exportText += `## ${role}:\n${message.content}\n\n`;
+              });
+
+              const blob = new Blob([exportText], { type: "text/markdown" });
+              const url = URL.createObjectURL(blob);
+
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `${chat.title.replace(/[^\w\s]/gi, "")}.md`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }
+
+            function exportCurrentChatAsJSON() {
+              if (!chatHistory[currentChatId]) return;
+
+              const chat = chatHistory[currentChatId];
+              const exportData = {
+                title: chat.title,
+                timestamp: chat.timestamp,
+                messages: chat.messages,
+                exportDate: new Date().toISOString(),
+                version: "1.0"
+              };
+
+              const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `${chat.title.replace(/[^\w\s]/gi, "")}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }
+
+            function regenerateLastResponse() {
+              if (
+                chatHistory[currentChatId] &&
+                chatHistory[currentChatId].messages.length > 0
+              ) {
+                const lastMessage =
+                  chatHistory[currentChatId].messages[
+                  chatHistory[currentChatId].messages.length - 1
+                  ];
+                if (lastMessage.role === "assistant") {
+                  chatHistory[currentChatId].messages.pop();
+                  const messageElements = document.querySelectorAll(".message.ai");
+                  if (messageElements.length > 0) {
+                    messageElements[messageElements.length - 1].remove();
+                  }
+                  saveChatHistory();
+                  showTypingIndicator();
+                  getAIResponse(currentChatId)
+                    .then((response) => {
+                      chatHistory[currentChatId].messages.push({
+                        role: "assistant",
+                        content: response
+                      });
+                      saveChatHistory();
+                    })
+                    .catch((error) => {
+                      removeTypingIndicator();
+                      addMessage("❌ Error: " + error.message, "robot");
+                    });
+                }
+              }
+            }
+
+            document.getElementById("export-chat").addEventListener("click", exportCurrentChat);
+            document.getElementById("export-chat-json").addEventListener("click", exportCurrentChatAsJSON);
+            document.getElementById("regenerate-response").addEventListener("click", regenerateLastResponse);
+            document.getElementById("stop-response").addEventListener("click", () => {
+              stopGeneration = true;
+              removeTypingIndicator();
+              document.getElementById("stop-response").style.display = "none";
+              document.getElementById("regenerate-response").style.display = "inline-block";
+            });
+
+            const optionsButton = document.createElement("button");
+            optionsButton.className = "chat-options-button";
+            optionsButton.innerHTML = '<i class="fas fa-ellipsis-v"></i>';
+
+            const optionsMenu = document.createElement("div");
+            optionsMenu.className = "chat-options-menu";
+            optionsMenu.style.display = "none";
+            optionsMenu.innerHTML = `
+            <div class="chat-options-item delete-chat">Delete</div>
+            <div class="chat-options-item rename-chat">Rename</div>
+          `;
+
+            optionsButton.addEventListener("click", (e) => {
+              e.stopPropagation();
+              optionsMenu.style.display = optionsMenu.style.display === "none" ? "block" : "none";
+            });
+
+            optionsMenu.querySelector(".delete-chat").addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (confirm("Are you sure you want to delete this chat?")) {
+                delete chatHistory[chatId];
+                if (currentChatId === chatId) createNewChat();
+                saveChatHistory();
+                updateChatHistorySidebar();
+              }
+            });
+
+            optionsMenu.querySelector(".rename-chat").addEventListener("click", (e) => {
+              e.stopPropagation();
+              const newName = prompt("Enter new name for this chat:", chat.title);
+              if (newName) {
+                chat.title = newName;
+                saveChatHistory();
+                updateChatHistorySidebar();
+                if (currentChatId === chatId) currentChatTitle.textContent = newName;
+              }
+            });
+
+            chatItem.appendChild(optionsButton);
+            chatItem.appendChild(optionsMenu);
+            chatHistoryContainer.appendChild(chatItem);
+          });
+        }
+
+
+
+        async function translate(text, fromLang, toLang) {
+          const response = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${fromLang}&tl=${toLang}&dt=t&q=${encodeURIComponent(text)}`);
+          const data = await response.json();
+          return data[0]?.map(part => part[0]).join("") || text;
+        }
+
+        sendButton.addEventListener("click", async () => {
+          const message = userInput.value.trim();
+          if (!message) return;
+
+          addMessage(message, "user");
+          userInput.value = "";
+
+          const userLang = localStorage.getItem("userLang") || "en";
+
+          try {
+
+            if (message.toUpperCase() === "X") {
+              const response = await fetch("/predict/text", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: message }),
+                signal: AbortSignal.timeout(60000) 
+              });
+              const data = await response.json();
+
+              if (data.emotion) {
+                  addMessageToUI("robot", `💬 Dominant Emotion: ${data.emotion}`); 
+                  updateAvatarEmotion(data.emotion); 
+                  const emotionRes = await fetch("/chat/emotion", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ emotion: data.emotion, message: "User requested emotion analysis" }),
+                  signal: AbortSignal.timeout(60000) 
+                });
+                const gpt = await emotionRes.json();
+                if (gpt.response) {
+                  const translatedReply = await translate(gpt.response, "en", userLang);
+                  addMessage(translatedReply, "robot");
+                } else {
+                  addMessage("❌ GPT error: " + gpt.error, "robot");
+                }
+              } else {
+                addMessage(`❌ ${data.error}`, "robot");
+              }
+
+            } else {
+
+              const translatedInput = await translate(message, userLang, "en");
+
+              const response = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: translatedInput }),
+                signal: AbortSignal.timeout(60000) 
+              });
+              const data = await response.json();
+
+              if (data.response) {
+                const translatedReply = await translate(data.response, "en", userLang);
+                addMessage(translatedReply, "robot");
+              } else {
+                addMessage("❌ GPT error: " + data.error, "robot");
+              }
+
+            }
+
+            if (guideStep === 0) {
+              document.getElementById("voice-guide").style.display = "none";
+              document.getElementById("text-guide").style.display = "block";
+              guideStep = 1;
+            } else if (guideStep === 1) {
+              document.getElementById("text-guide").style.display = "none";
+              document.getElementById("photo-guide").style.display = "block";
+              guideStep = 2;
+            } else if (guideStep === 2) {
+              document.getElementById("photo-guide").style.display = "none";
+              guideStep = 3;
+            }
+
+          } catch (err) {
+            if (err.name === 'TimeoutError') {
+              addMessage("❌ Request timed out. Please try again.", "robot");
+            } else {
+              addMessage("❌ Error: " + err.message, "robot");
+            }
+          }
+
+          fetch("/predict/text", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: message }),
+            signal: AbortSignal.timeout(30000) 
+          }).catch(err => console.log("Background emotion prediction failed:", err));
+
+        });
+
+
+        let mediaRecorder;
+        let audioChunks = [];
+
+        micButton.addEventListener("mousedown", () => {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+            mediaRecorder.onstop = () => {
+              const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+              const url = URL.createObjectURL(audioBlob);
+              addFileToUI(url, 'audio');
+
+              const formData = new FormData();
+              formData.append('file', audioBlob, 'voice.webm');
+
+              fetch("/predict/audio", {
+                method: "POST",
+                body: formData,
+              })
+                .then(res => res.json())
+                .then(data => {
+                  if (data.emotion) {
+                    addMessageToUI("robot", `🎤 Emotion: ${data.emotion}`);
+                    updateAvatarEmotion(data.emotion);
+                  }
+                });
+            };
+            mediaRecorder.start();
+          });
+        });
+
+        micButton.addEventListener("mouseup", () => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+          }
+        });
+
+        uploadPhotoBtn.addEventListener("click", () => {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/*";
+
+          input.onchange = () => {
+            const file = input.files[0];
+            if (!file) return;
+
+            const url = URL.createObjectURL(file);
+            addFileToUI(url, 'img');
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            fetch("/predict/image", {
+              method: "POST",
+              body: formData,
+            })
+              .then(res => res.json())
+              .then(data => {
+                if (data.emotion) {
+                  addMessageToUI("robot", `🖼 Emotion: ${data.emotion}`);
+                  updateAvatarEmotion(data.emotion);
+                }
+              });
+          };
+
+          input.click();
+
+        });
+
+
+
+        const guideButton = document.getElementById("show-guide");
+        guideButton.addEventListener("click", () => {
+          const confirmed = confirm("❓Would you like to see the guide?");
+          if (confirmed) {
+            const toast = document.getElementById("guide-toast");
+            toast.style.display = "block";
+
+            setTimeout(() => {
+              toast.style.display = "none";
+            }, 6000);
+          }
+        });
+        let emotionCounts = {
+          Anger: 0,
+          Fear: 0,
+          Joy: 0,
+          Sadness: 0,
+          Disgust: 0
+        };
+
+        document.getElementById('show-charts').addEventListener('click', async () => {
+          try {
+            const res = await fetch('/get-analysis-history');
+            const data = await res.json();
+
+            if (data.stats) {
+              emotionCounts = {
+                Joy: data.stats.joy || 0,
+                Sadness: data.stats.sadness || 0,
+                Anger: data.stats.anger || 0,
+                Fear: data.stats.fear || 0,
+                Disgust: data.stats.disgust || 0,
+                Neutral: data.stats.neutral || 0,
+              };
+            }
+
+
+            document.getElementById('joy-count').textContent = emotionCounts.Joy;
+            document.getElementById('sadness-count').textContent = emotionCounts.Sadness;
+            document.getElementById('anger-count').textContent = emotionCounts.Anger;
+            document.getElementById('fear-count').textContent = emotionCounts.Fear;
+            document.getElementById('disgust-count').textContent = emotionCounts.Disgust;
+            document.getElementById('neutral-count').textContent = emotionCounts.Neutral;
+
+            const total = Object.values(emotionCounts).reduce((sum, count) => sum + count, 0);
+            document.getElementById('total-emotions').textContent = total;
+
+            const dominantEmotion = Object.entries(emotionCounts).reduce((a, b) =>
+              emotionCounts[a[0]] > emotionCounts[b[0]] ? a : b
+            );
+            document.getElementById('dominant-emotion').textContent = dominantEmotion[0];
+
+            const insight = generateEmotionalInsight(emotionCounts, total);
+            document.getElementById('emotional-insight').textContent = insight;
+
+            document.getElementById('charts-popup').style.display = 'flex';
+            drawCharts();
+          } catch (err) {
+            alert("❌ Error loading chart data: " + err.message);
+          }
+        });
+
+        function generateEmotionalInsight(emotions, total) {
+          if (total === 0) return "Start chatting to see insights!";
+
+          const dominant = Object.entries(emotions).reduce((a, b) =>
+            emotions[a[0]] > emotions[b[0]] ? a : b
+          );
+
+          const percentage = Math.round((dominant[1] / total) * 100);
+
+          const insights = {
+            'Joy': `You seem to be in a positive mood! ${percentage}% of your emotions are joyful. Keep spreading happiness! 😊`,
+            'Sadness': `You've been feeling down lately. ${percentage}% of your emotions show sadness. Consider talking to someone or engaging in activities you enjoy. 💙`,
+            'Anger': `You've been experiencing some frustration. ${percentage}% of your emotions show anger. Try deep breathing or taking a walk to calm down. 🔥`,
+            'Fear': `You've been feeling anxious or worried. ${percentage}% of your emotions show fear. Remember, it's okay to seek support when needed. 😨`,
+            'Disgust': `You've been feeling some negative emotions. ${percentage}% of your emotions show disgust. Focus on positive experiences and self-care. 🤢`,
+            'Neutral': `You've been feeling balanced. ${percentage}% of your emotions are neutral. This can be a good foundation for emotional stability. 😐`
+          };
+
+          return insights[dominant[0]] || "Your emotional journey is unique. Keep exploring your feelings!";
+        }
+
+        document.getElementById('depression-analysis').addEventListener('click', () => {
+          window.location.href = '/depression';
+        });
+
+        document.getElementById('close-depression-modal').addEventListener('click', () => {
+          document.getElementById('depression-modal').style.display = 'none';
+        });
+
+        document.getElementById('export-depression-pdf').addEventListener('click', () => {
+          exportDepressionPDF();
+        });
+
+        document.getElementById('export-depression-txt').addEventListener('click', () => {
+          exportDepressionTXT();
+        });
+
+        document.getElementById('close-depression-results').addEventListener('click', () => {
+          document.getElementById('depression-results-modal').style.display = 'none';
+        });
+
+        function exportDepressionPDF() {
+          try {
+            const resultElement = document.querySelector('.depression-level');
+            const scoresElement = document.querySelector('.depression-scores');
+
+            if (!resultElement || !scoresElement) {
+              alert('No depression results to export');
+              return;
+            }
+
+            const levelText = resultElement.textContent;
+            const levelMatch = levelText.match(/(\w+)\s*\(/);
+            const level = levelMatch ? levelMatch[1] : 'Unknown';
+            const confidenceMatch = levelText.match(/\(([^)]+)\)/);
+            const confidence = confidenceMatch ? parseFloat(confidenceMatch[1].replace('%', '')) : 0;
+            const scores = {};
+            const scoreItems = scoresElement.querySelectorAll('.score-item');
+            scoreItems.forEach(item => {
+              const label = item.querySelector('.score-label').textContent;
+              const value = parseFloat(item.querySelector('.score-value').textContent.replace('%', ''));
+              scores[label] = value;
+            });
+
+            const resultData = {
+              level: level,
+              confidence: confidence,
+              scores: scores
+            };
+
+            const exportBtn = document.getElementById('export-depression-pdf');
+            const originalText = exportBtn.innerHTML;
+            exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+            exportBtn.disabled = true;
+
+            fetch('/depression/export-pdf', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ result: resultData })
+            })
+              .then(response => response.json())
+              .then(data => {
+                if (data.success) {
+                  const pdfData = atob(data.pdf_data);
+                  const pdfArray = new Uint8Array(pdfData.length);
+                  for (let i = 0; i < pdfData.length; i++) {
+                    pdfArray[i] = pdfData.charCodeAt(i);
+                  }
+
+                  const blob = new Blob([pdfArray], { type: 'application/pdf' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = data.filename;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
+
+                  showNotification('PDF generated successfully!', 'success');
+                } else {
+                  throw new Error(data.error || 'Failed to generate PDF');
+                }
+              })
+              .catch(error => {
+                console.error('PDF generation error:', error);
+                alert('Error generating PDF: ' + error.message);
+              })
+              .finally(() => {
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+              });
+
+          } catch (error) {
+            console.error('Export error:', error);
+            alert('Error exporting depression report: ' + error.message);
+          }
+        }
+
+        function exportDepressionTXT() {
+          try {
+            const resultElement = document.querySelector('.depression-level');
+            const scoresElement = document.querySelector('.depression-scores');
+            const recommendationsElement = document.querySelector('.recommendations');
+
+            if (!resultElement || !scoresElement || !recommendationsElement) {
+              alert('No depression results to export');
+              return;
+            }
+
+            const level = resultElement.textContent;
+            const scores = Array.from(scoresElement.querySelectorAll('.score-item')).map(item => {
+              const value = item.querySelector('.score-value').textContent;
+              const label = item.querySelector('.score-label').textContent;
+              return `${label}: ${value}`;
+            }).join('\n');
+
+            const recommendations = recommendationsElement.textContent;
+
+            const reportContent = `
+              DEPRESSION ANALYSIS REPORT
+              Generated on: ${new Date().toLocaleDateString()}
+              
+              ========================================
+              ANALYSIS RESULTS
+              ========================================
+              Depression Level: ${level}
+              
+              ========================================
+              DETAILED SCORES
+              ========================================
+              ${scores}
+              
+              ========================================
+              RECOMMENDATIONS
+              ========================================
+              ${recommendations}
+              
+              ========================================
+              IMPORTANT NOTE
+              ========================================
+              This report is for informational purposes only.
+              Please consult with a mental health professional
+              for proper diagnosis and treatment.
+            `;
+
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = `depression-analysis-${new Date().toISOString().slice(0, 10)}.txt`;
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('TXT report exported successfully!', 'success');
+          } catch (error) {
+            alert('Error exporting depression report: ' + error.message);
+          }
+        }
+
+        function showNotification(message, type = 'info') {
+          const notification = document.createElement('div');
+          notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? '#4CAF50' : '#2196F3'};
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            font-weight: 600;
+            max-width: 300px;
+            word-wrap: break-word;
+          `;
+          notification.textContent = message;
+
+          document.body.appendChild(notification);
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.parentNode.removeChild(notification);
+            }
+          }, 3000);
+        }
+
+        document.getElementById('depression-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const formData = new FormData(e.target);
+          const answers = [
+            parseInt(formData.get('gender')),
+            parseInt(formData.get('education')),
+            parseInt(formData.get('job')),
+            parseInt(formData.get('age')),
+            parseInt(formData.get('marital')),
+            parseInt(formData.get('children')),
+            parseInt(formData.get('sport')),
+            parseInt(formData.get('music')),
+            parseInt(formData.get('faith')),
+            parseInt(formData.get('travel')),
+            parseInt(formData.get('financial'))
+          ];
+
+          try {
+            const response = await fetch('/depression/analyze', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ answers: answers })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+              displayDepressionResults(result.result);
+              document.getElementById('depression-modal').style.display = 'none';
+              document.getElementById('depression-results-modal').style.display = 'flex';
+            } else {
+              alert('Error in analyzing depression:' + result.error);
+            }
+          } catch (error) {
+            alert('Error communicating with the server:' + error.message);
+          }
+        });
+
+        function displayDepressionResults(result) {
+          const content = document.getElementById('depression-results-content');
+
+          const levelClass = result.level === 'Low' ? 'low' :
+            result.level === 'Medium' ? 'medium' : 'high';
+
+          content.innerHTML = `
+            <div class="depression-result">
+              <h4>Your Depression Level:</h4>
+              <div class="depression-level ${levelClass}">
+                ${result.level} (${result.confidence}%)
+              </div>
+              
+              <div class="depression-scores">
+                <div class="score-item">
+                  <div class="score-value">${result.scores.Low}%</div>
+                  <div class="score-label">Low</div>
+                </div>
+                <div class="score-item">
+                  <div class="score-value">${result.scores.Medium}%</div>
+                  <div class="score-label">Medium</div>
+                </div>
+                <div class="score-item">
+                  <div class="score-value">${result.scores.High}%</div>
+                  <div class="score-label">High</div>
+                </div>
+              </div>
+              
+              <div class="recommendations">
+                <h5>Our Recommendations:</h5>
+                ${getDepressionRecommendation(result.level)}
+              </div>
+            </div>
+          `;
+        }
+
+        function getDepressionRecommendation(level) {
+          const recommendations = {
+            'Low': `
+              <p>✅ Your condition is good! Your depression level is within normal range.</p>
+              <ul>
+                <li>Continue regular physical activities and exercise</li>
+                <li>Maintain connections with friends and family</li>
+                <li>Engage in hobbies and activities you enjoy</li>
+                <li>Practice mindfulness and stress management</li>
+              </ul>
+            `,
+            'Medium': `
+              <p>⚠️ You may have mild symptoms of depression.</p>
+              <ul>
+                <li>Consider talking to a counselor or psychologist</li>
+                <li>Practice relaxation techniques and meditation</li>
+                <li>Plan positive daily activities</li>
+                <li>Increase social connections with family and friends</li>
+                <li>Consider professional help if symptoms persist</li>
+              </ul>
+            `,
+            'High': `
+              <p>🚨 Your depression level is high. Immediate care is needed.</p>
+              <ul>
+                <li>Seek immediate help from a psychiatrist or psychologist</li>
+                <li>Talk to family and close friends for support</li>
+                <li>Contact counseling centers for assistance</li>
+                <li>Avoid isolation and loneliness</li>
+                <li>Consider medication if recommended by professionals</li>
+              </ul>
+            `
+          };
+
+          return recommendations[level] || '<p>Please consult with a professional.</p>';
+        }
+
+        document.getElementById('export-charts-png').addEventListener('click', () => {
+          exportChartsAsPNG();
+        });
+
+        document.getElementById('export-charts-pdf').addEventListener('click', () => {
+          exportChartsAsPDF();
+        });
+
+        document.getElementById('export-charts-csv').addEventListener('click', () => {
+          exportChartsAsCSV();
+        });
+
+        document.getElementById('close-charts-popup').addEventListener('click', () => {
+          document.getElementById('charts-popup').style.display = 'none';
+        });
+
+        function exportChartsAsPNG() {
+          try {
+            const canvas = document.getElementById('barChart');
+            const link = document.createElement('a');
+            link.download = 'emotion-analytics.png';
+            link.href = canvas.toDataURL();
+            link.click();
+          } catch (error) {
+            alert('Error exporting PNG: ' + error.message);
+          }
+        }
+
+        function exportChartsAsPDF() {
+          try {
+            const data = {
+              title: 'Emotion Analytics Report',
+              date: new Date().toLocaleDateString(),
+              stats: emotionCounts,
+              total: Object.values(emotionCounts).reduce((sum, count) => sum + count, 0),
+              dominant: Object.entries(emotionCounts).reduce((a, b) =>
+                emotionCounts[a[0]] > emotionCounts[b[0]] ? a : b
+              )[0]
+            };
+
+            const pdfContent = `
+              Emotion Analytics Report
+              Generated on: ${data.date}
+              
+              Statistics:
+              ${Object.entries(data.stats).map(([emotion, count]) =>
+              `${emotion}: ${count} times`
+            ).join('\n')}
+              
+              Total Emotions: ${data.total}
+              Dominant Emotion: ${data.dominant}
+            `;
+
+            const blob = new Blob([pdfContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = 'emotion-analytics-report.txt';
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+          } catch (error) {
+            alert('Error exporting PDF: ' + error.message);
+          }
+        }
+
+        function exportChartsAsCSV() {
+          try {
+            const csvContent = [
+              ['Emotion', 'Count', 'Percentage'],
+              ...Object.entries(emotionCounts).map(([emotion, count]) => {
+                const total = Object.values(emotionCounts).reduce((sum, c) => sum + c, 0);
+                const percentage = total > 0 ? ((count / total) * 100).toFixed(2) : '0.00';
+                return [emotion, count, percentage + '%'];
+              })
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = 'emotion-analytics.csv';
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+          } catch (error) {
+            alert('Error exporting CSV: ' + error.message);
+          }
+        }
+
+        function drawCharts() {
+          const barCtx = document.getElementById('barChart').getContext('2d');
+          const pieCtx = document.getElementById('pieChart').getContext('2d');
+          const colors = {
+            Joy: '#34C759',
+            Sadness: '#007AFF',
+            Anger: '#FF3B30',
+            Fear: '#FF9500',
+            Disgust: '#AF52DE',
+            Neutral: '#8E8E93'
+          };
+
+          const barColors = Object.keys(emotionCounts).map(key => colors[key] || '#8E8E93');
+          const pieColors = Object.keys(emotionCounts).map(key => colors[key] || '#8E8E93');
+
+          if (window.barChartInstance) window.barChartInstance.destroy();
+          if (window.pieChartInstance) window.pieChartInstance.destroy();
+
+          // Bar Chart
+          window.barChartInstance = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+              labels: Object.keys(emotionCounts),
+              datasets: [{
+                label: 'Emotion Counts',
+                data: Object.values(emotionCounts),
+                backgroundColor: barColors,
+                borderColor: barColors.map(color => color + '80'),
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  display: false
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  titleColor: '#fff',
+                  bodyColor: '#fff',
+                  borderColor: 'rgba(255, 255, 255, 0.2)',
+                  borderWidth: 1,
+                  cornerRadius: 8,
+                  displayColors: false,
+                  callbacks: {
+                    label: function (context) {
+                      return `${context.label}: ${context.parsed.y} times`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: {
+                    color: 'rgba(0, 0, 0, 0.1)',
+                    drawBorder: false
+                  },
+                  ticks: {
+                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'),
+                    font: {
+                      size: 12,
+                      weight: '600'
+                    }
+                  }
+                },
+                x: {
+                  grid: {
+                    display: false
+                  },
+                  ticks: {
+                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'),
+                    font: {
+                      size: 12,
+                      weight: '600'
+                    }
+                  }
+                }
+              }
+            }
+          });
+
+          window.pieChartInstance = new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+              labels: Object.keys(emotionCounts),
+              datasets: [{
+                data: Object.values(emotionCounts),
+                backgroundColor: pieColors,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--background-primary'),
+                borderWidth: 3,
+                cutout: '60%'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'),
+                    font: {
+                      size: 12,
+                      weight: '600'
+                    },
+                    padding: 15,
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                  }
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  titleColor: '#fff',
+                  bodyColor: '#fff',
+                  borderColor: 'rgba(255, 255, 255, 0.2)',
+                  borderWidth: 1,
+                  cornerRadius: 8,
+                  callbacks: {
+                    label: function (context) {
+                      const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                      const percentage = ((context.parsed / total) * 100).toFixed(1);
+                      return `${context.label}: ${percentage}% (${context.parsed})`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+      function addEmotionMusicIcon(emotion, container) {
+      const musicBtn = document.createElement('button');
+      musicBtn.className = 'emotion-music-btn';
+      musicBtn.innerHTML = `
+        <div class="icon-container">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#7c4dff"/>
+          </svg>
+        </div>
+        <span class="btn-text">Music Play</span>
+        <div class="btn-line"></div>
+      `;
+      musicBtn.style.cssText = `
+        --primary-color: #7c4dff;
+        --secondary-color: #b388ff;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        margin-right: 10px;
+        background: linear-gradient(135deg, #f8f5ff, #ffffff);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(124, 77, 255, 0.2);
+        transition: all 0.2s ease;
+        margin-bottom: 10px;
+      `;
+      musicBtn.onmouseover = function() {
+        this.style.background = 'linear-gradient(135deg, #f0e6ff, #f8f5ff)';
+        this.style.boxShadow = '0 4px 12px rgba(124, 77, 255, 0.3)';
+      };
+      musicBtn.onmouseout = function() {
+        this.style.background = 'linear-gradient(135deg, #f8f5ff, #ffffff)';
+        this.style.boxShadow = '0 2px 8px rgba(124, 77, 255, 0.2)';
+      };
+      musicBtn.onclick = async function () {
+        const res = await fetch(`/get-random-song?emotion=${emotion}`);
+        const data = await res.json();
+        if (data.song_url) {
+          const oldPlayer = container.querySelector('#emotion-audio-player');
+          if (oldPlayer) oldPlayer.remove();
+          const audio = document.createElement('audio');
+          audio.id = 'emotion-audio-player';
+          audio.controls = true;
+          audio.autoplay = true;
+          audio.style = 'display:block; margin-top:10px;';
+          audio.src = data.song_url;
+          container.appendChild(audio);
+        } else {
+          alert('No song found!');
+        }
+      };
+      container.appendChild(musicBtn);
+      
+      const aiMusicBtn = document.createElement('button');
+      aiMusicBtn.className = 'emotion-ai-music-btn';
+      aiMusicBtn.innerHTML = `
+        <div class="icon-container">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1L13.5 2.5L16.17 5.17C15.24 5.06 14.32 5 13.38 5C11.1 5 8.76 5.44 6.5 6.32L4.5 4.32L3 5.82L5 7.82C2.66 9.35 1 11.45 1 13.5C1 17.09 6.04 20 12 20S23 17.09 23 13.5C23 11.45 21.34 9.35 19 7.82L21 5.82L19.5 4.32L17.5 6.32C16.95 6.11 16.38 5.93 15.82 5.77L18.5 8.5L21 9ZM12 18C7.59 18 4 15.87 4 13.5S7.59 9 12 9S20 11.13 20 13.5S16.41 18 12 18Z" fill="#34C759"/>
+          </svg>
+        </div>
+        <span class="btn-text">Generate Music</span>
+        <div class="btn-line"></div>
+      `;
+      aiMusicBtn.style.cssText = `
+        --primary-color: #34C759;
+        --secondary-color: #65d982;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        margin-right: 10px;
+        background: linear-gradient(135deg, #f5fff7, #ffffff);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(52, 199, 89, 0.2);
+        transition: all 0.2s ease;
+        margin-bottom: 10px;
+      `;
+      aiMusicBtn.onmouseover = function() {
+        this.style.background = 'linear-gradient(135deg, #e6ffe9, #f5fff7)';
+        this.style.boxShadow = '0 4px 12px rgba(52, 199, 89, 0.3)';
+      };
+      aiMusicBtn.onmouseout = function() {
+        this.style.background = 'linear-gradient(135deg, #f5fff7, #ffffff)';
+        this.style.boxShadow = '0 2px 8px rgba(52, 199, 89, 0.2)';
+      };
+      aiMusicBtn.onclick = async function () {
+        const url = `/generate-music?emotion=${emotion}`;
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${emotion}_music.mid`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+      container.appendChild(aiMusicBtn);
+      
+      
+      
+      
+      const emogenBtn = document.createElement('button');
+      emogenBtn.className = 'emotion-emogen-btn';
+      emogenBtn.title = 'Image generation with artificial intelligence';
+      emogenBtn.innerHTML = `
+        <div class="icon-container">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" fill="#ff9100"/>
+          </svg>
+        </div>
+        <span class="btn-text">Generate Image</span>
+        <div class="btn-line"></div>
+      `;
+      emogenBtn.style = `
+        --primary-color: #ff9100;
+        --secondary-color: #ffb74d;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        margin-right: 10px;
+        background: linear-gradient(135deg, #f8f5ff, #ffffff);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(124, 77, 255, 0.2);
+        transition: all 0.2s ease;
+        margin-bottom: 10px;
+        
+      `;
+      
+      
+      const styleTag = document.createElement('style');
+      styleTag.textContent = `
+        .emotion-emogen-btn:hover {
+          background: linear-gradient(135deg, #f0e6ff, #f8f5ff);
+          box-shadow: 0 4px 12px rgba(124, 77, 255, 0.3);
+        }
+        .icon-container {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #ffffff;
+          border-radius: 50%;
+          width: 28px;
+          height: 28px;
+          box-shadow: 0 2px 4px rgba(124, 77, 255, 0.15);
+        }
+        .btn-text {
+          color: var(--primary-color);
+          margin-right: 4px;
+        }
+        .btn-line {
+          position: absolute;
+          bottom: -4px;
+          left: 50%;
+          transform: translateX(-50%);
+          height: 2px;
+          width: 60%;
+          background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+          border-radius: 2px;
+        }
+      `;
+      document.head.appendChild(styleTag);
+      
+      emogenBtn.onclick = async function () {
+        const oldImg = container.querySelector('.emogen-image');
+        if (oldImg) oldImg.remove();
+        const loader = document.createElement('span');
+        loader.className = 'emogen-loader';
+        loader.innerHTML = '⏳';
+        loader.style = 'margin-top:10px; display:block; font-size:22px;';
+        container.appendChild(loader);
+        try {
+          const res = await fetch('/generate-emogen-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emotion: emotion })
+          });
+          const data = await res.json();
+          loader.remove();
+          if (data.success && data.image_base64) {
+            const img = document.createElement('img');
+            img.className = 'emogen-image';
+            img.src = 'data:image/jpeg;base64,' + data.image_base64;
+            img.style = 'display:block; margin-top:10px; max-width:220px; border-radius:12px; box-shadow:0 2px 8px #7c4dff33;';
+            container.appendChild(img);
+          } else {
+            alert('Error in image generation: ' + (data.error || 'Unspecified'));
+          }
+        } catch (err) {
+          loader.remove();
+          alert('Error communicating with the server: ' + err.message);
+        }
+      };
+      container.appendChild(emogenBtn);
+      }
+});
+
+
+
+
+
+      function addMessage(text, sender) {
+        const messageDiv = document.createElement("div");
+        messageDiv.classList.add("message", sender);
+
+        const messageContent = document.createElement("div");
+        messageContent.classList.add("message-content");
+        messageContent.textContent = text;
+
+        messageDiv.appendChild(messageContent);
+        const messagesContainer = document.getElementById("messages");
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      const regenerateBtn = document.getElementById("regenerate-response");
+      regenerateBtn.title = "Reset Chat";
+      regenerateBtn.addEventListener("click", () => {
+          if (confirm("Are you sure you want to reset the chat?")) {
+              document.getElementById("messages").innerHTML = '<div class="intro-message"><h1>Welcome to VibeSync AI</h1><p>You can chat with the bot in any language you like 🌍.<br>Whenever you want to analyze your feelings, just send an \"X\".<br>It can sense emotions from your voice 🎙️ and photos 📷, and shows your emotional journey in stunning charts 📊</p></div>';
+              localStorage.removeItem("chatHistory");
+              location.reload();
+        }
+      });
+
+      const exportChatBtn = document.getElementById("export-chat");
+      exportChatBtn.title = "Download Chat PDF";
+      exportChatBtn.innerHTML = '<i class="fas fa-file-pdf"></i>';
+      exportChatBtn.addEventListener("click", async () => {
+          if (!window.jspdf) {
+              alert("jsPDF is not loaded correctly! Please check your internet connection or refresh the page.");
+              return;
+          }
+          const { jsPDF } = window.jspdf;
+          const messagesEl = document.getElementById("messages");
+          if (!messagesEl) {
+              alert("Chat content not found!");
+              return;
+          }
+
+        const clone = messagesEl.cloneNode(true);
+        const imgs = clone.querySelectorAll("img");
+        for (const img of imgs) {
+          try {
+            const dataUrl = await fetch(img.src).then(r => r.blob()).then(blob => new Promise(res => { const reader = new FileReader(); reader.onload = () => res(reader.result); reader.readAsDataURL(blob); }));
+            img.src = dataUrl;
+            img.style.maxWidth = "100%";
+          } catch (e) { }
+        }
+        const audios = clone.querySelectorAll("audio");
+        for (const audio of audios) {
+          const icon = document.createElement("span");
+          icon.innerHTML = '🎵 [Audio]';
+          audio.parentNode.replaceChild(icon, audio);
+        }
+        const pdf = new jsPDF({ orientation: "p", unit: "pt", format: "a4" });
+        await window.html2canvas(clone, { scale: 2, useCORS: true }).then(canvas => {
+          const imgData = canvas.toDataURL("image/png");
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const imgProps = pdf.getImageProperties(imgData);
+          let pdfWidth = pageWidth - 40;
+          let pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+          if (pdfHeight > pageHeight - 40) {
+            pdfHeight = pageHeight - 40;
+            pdfWidth = (imgProps.width * pdfHeight) / imgProps.height;
+          }
+          pdf.addImage(imgData, "PNG", 20, 20, pdfWidth, pdfHeight);
+        });
+        pdf.save("VibeSync-Chat.pdf");
+      });
+
+      const clearHistoryBtn = document.getElementById("clear-history");
+      clearHistoryBtn.title = "Clear Entire Chat History";
+      clearHistoryBtn.addEventListener("click", () => {
+          if (confirm("Are you sure you want to delete the entire chat history?")) {
+              localStorage.removeItem("chatHistory");
+              document.getElementById("messages").innerHTML = '<div class="intro-message"><h1>Welcome to VibeSync AI</h1><p>You can chat with the bot in any language you like 🌍.<br>Whenever you want to analyze your feelings, just send an \"X\".<br>It can sense emotions from your voice 🎙️ and photos 📷, and shows your emotional journey in stunning charts 📊</p></div>';
+          }
+      });
+
+    </script>
+</body>
+
+</html>

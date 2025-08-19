@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📊 Depression Test History - VibeSync AI</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <style>
+    :root {
+      --primary-color: #7c4dff;
+      --secondary-color: #b388ff;
+      --text-primary: #333;
+      --text-secondary: #666;
+      --background-primary: #fff;
+      --background-secondary: #f5f7fb;
+      --background-tertiary: #edf0f7;
+      --border-color: #e0e0e0;
+      --shadow-color: rgba(0, 0, 0, 0.1);
+      --animation-speed: 0.3s;
+      --border-radius: 12px;
+      --success-color: #4caf50;
+      --warning-color: #ff9800;
+      --danger-color: #f44336;
+      --info-color: #2196f3;
+    }
+
+    .dark-mode {
+      --primary-color: #9d74ff;
+      --secondary-color: #b388ff;
+      --text-primary: #e0e0e0;
+      --text-secondary: #aaaaaa;
+      --background-primary: #1a1a1a;
+      --background-secondary: #252525;
+      --background-tertiary: #333333;
+      --border-color: #444;
+      --shadow-color: rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      transition: background-color var(--animation-speed), color var(--animation-speed);
+    }
+
+    body {
+      background-color: var(--background-secondary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 0 60px 0 50px;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 30px 0 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 15px 0 10px;
+      }
+    }
+    .app-container {
+      display: flex;
+      flex-direction: row;
+      width: 840px;
+      max-width: 90vw;
+      height: 90vh;
+      background-color: var(--background-primary);
+      border-radius: var(--border-radius);
+      box-shadow: 0 8px 30px var(--shadow-color);
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      .app-container {
+        width: 95vw;
+        height: 95vh;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-container {
+        width: 98vw;
+        height: 98vh;
+        border-radius: 8px;
+      }
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: var(--background-tertiary);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 200px;
+        padding: 15px;
+      }
+
+      .logo {
+        font-size: 18px;
+      }
+
+      .logo i {
+        font-size: 20px;
+      }
+
+      .settings button {
+        font-size: 12px;
+        padding: 8px 5px;
+      }
+
+      .settings button i {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sidebar {
+        width: 180px;
+        padding: 10px;
+      }
+
+      .logo {
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+
+      .logo i {
+        font-size: 18px;
+      }
+
+      .settings button {
+        font-size: 11px;
+        padding: 6px 3px;
+      }
+
+      .settings button i {
+        font-size: 11px;
+      }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 24px;
+      color: var(--primary-color);
+    }
+
+    .logo i {
+      margin-right: 10px;
+      font-size: 24px;
+    }
+    .history-container {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .history-container h3 {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      padding-left: 5px;
+    }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        padding: 10px 5px;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        border-radius: var(--border-radius);
+        font-size: 14px;
+        transition: background-color 0.2s;
+        text-decoration: none;
+        margin-bottom: 5px;
+    }
+
+
+
+    .nav-item:hover {
+      background-color: var(--background-secondary);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: rgba(124, 77, 255, 0.1);
+      font-weight: 500;
+      color: var(--primary-color);
+    }
+
+    .nav-item i {
+      margin-right: 10px;
+      width: 16px;
+    }
+
+    .settings {
+      margin-top: auto;
+      border-top: 1px solid var(--border-color);
+      padding-top: 15px;
+    }
+
+
+    .settings {
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 15px;
+    }
+
+    .settings button {
+      display: flex;
+      align-items: center;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px 5px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      border-radius: var(--border-radius);
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+
+    .settings button:hover {
+      background-color: var(--background-secondary);
+      color: var(--text-primary);
+    }
+
+    .settings button i {
+      margin-right: 10px;
+      width: 16px;
+    }
+
+
+    .flag-turkey {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* Main Dashboard Content - RIGHT SIDE */
+    .dashboard-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--background-primary);
+      padding: 20px;
+      order: 2; /* داشبورد سمت راست */
+      overflow-y: auto;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-container {
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .dashboard-container {
+        padding: 10px;
+      }
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .dashboard-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-color);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: var(--background-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--background-secondary);
+      transform: translateY(-2px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background-color: var(--background-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 4px 15px var(--shadow-color);
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .dashboard-section {
+      background-color: var(--background-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px var(--shadow-color);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chart-container {
+      height: 300px;
+      position: relative;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      margin-bottom: 20px;
+      color: var(--border-color);
+    }
+
+    .empty-state h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      font-size: 16px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .test-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .test-history-table th,
+    .test-history-table td {
+      padding: 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .test-history-table th {
+      background-color: var(--background-tertiary);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .severity-badge {
+      padding: 4px 8px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .severity-minimal {
+      background-color: rgba(76, 175, 80, 0.1);
+      color: var(--success-color);
+    }
+
+    .severity-mild {
+      background-color: rgba(255, 193, 7, 0.1);
+      color: var(--warning-color);
+    }
+
+    .severity-moderate {
+      background-color: rgba(255, 152, 0, 0.1);
+      color: var(--warning-color);
+    }
+
+    .severity-severe {
+      background-color: rgba(244, 67, 54, 0.1);
+      color: var(--danger-color);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dashboard-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .dashboard-actions {
+        justify-content: center;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .stat-card {
+        padding: 20px;
+      }
+
+      .dashboard-section {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .dashboard-title {
+        font-size: 24px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .dashboard-section {
+        padding: 15px;
+      }
+    }
+
+    
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="app-container">
+      <div class="sidebar">
+        <div class="logo">
+          <i class="fas fa-brain"></i>
+          VibeSync AI
+        </div>
+
+        <div class="history-container">
+          <h3>Navigation</h3>
+          
+        </div>
+
+        <div class="settings">
+          <div id="nav-menu">
+            <a href="/" class="nav-item">
+              <i class="fas fa-home"></i>
+              <span>Home</span>
+            </a>
+            <a href="/depression" class="nav-item">
+              <i class="fas fa-clipboard-check"></i>
+              <span>Depression Test</span>
+            </a>
+            <a href="/depression/dashboard" class="nav-item active">
+              <i class="fas fa-chart-bar"></i>
+              <span>Depression Dashboard</span>
+            </a>
+            <a href="/gpt-chat" class="nav-item">
+              <i class="fas fa-robot"></i>
+              <span>Smart Chat</span>
+            </a>
+          </div>
+          <button onclick="clearHistory()">
+            <i class="fas fa-trash"></i>
+            Clear History
+          </button>
+          <button onclick="viewAnalytics()">
+            <i class="fas fa-chart-line"></i>
+            View Analytics
+          </button>
+          <button onclick="toggleDarkMode()">
+            <i class="fas fa-moon"></i>
+            Dark Mode
+          </button>
+          <button>
+            <i class="fas fa-language"></i>
+            <div id="google_translate_element" style="display: inline;">Translate</div>
+          </button>
+          <button onclick="resetAll()">
+            <i class="fas fa-undo"></i>
+            Reset All
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <div class="dashboard-title">
+            <i class="fas fa-chart-bar"></i>
+            📊 Depression Test History
+          </div>
+          <div class="dashboard-actions">
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value" id="total-tests">0</div>
+            <div class="stat-label">Total Tests</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="last-test">Never</div>
+            <div class="stat-label">Last Test</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value" id="average-score">0</div>
+            <div class="stat-label">Average Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-value" id="trend">Stable</div>
+            <div class="stat-label">Trend</div>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <div class="section-title">
+            <i class="fas fa-chart-line"></i>
+            Score Trends
+          </div>
+          <p style="color: var(--text-secondary); margin-bottom: 20px;">Your depression scores over time</p>
+          <div class="chart-container">
+            <canvas id="trendsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <div class="section-title">
+            <i class="fas fa-chart-pie"></i>
+             Severity Distribution
+          </div>
+          <p style="color: var(--text-secondary); margin-bottom: 20px;">Breakdown of your test results</p>
+          <div class="chart-container">
+            <canvas id="severityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <div class="section-title">
+            <i class="fas fa-history"></i>
+             Test History
+            <button class="btn btn-primary" onclick="newTest()" style="margin-right: auto;">
+              <i class="fas fa-plus"></i>
+              New Test
+            </button>
+          </div>
+          <div id="test-history-content">
+            <div class="empty-state">
+              <i class="fas fa-clipboard-list"></i>
+              <h3> No Test History</h3>
+              <p>You haven't taken any depression tests yet.<br>Take your first test to start tracking your mental health journey.</p>
+              <button class="btn btn-primary" onclick="newTest()">
+                <i class="fas fa-plus"></i>
+                Take Depression Test
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let testHistory = [];
+    let trendsChart = null;
+    let severityChart = null;
+
+    // Dark mode toggle
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('darkMode', isDark);
+      
+      if (trendsChart) {
+        updateChartTheme(trendsChart);
+      }
+      if (severityChart) {
+        updateChartTheme(severityChart);
+      }
+    }
+
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark-mode');
+    }
+
+    // Initialize charts
+    function initCharts() {
+      initTrendsChart();
+      initSeverityChart();
+    }
+
+    function initTrendsChart() {
+      const ctx = document.getElementById('trendsChart').getContext('2d');
+      const isDark = document.body.classList.contains('dark-mode');
+      
+      trendsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Depression Score',
+            data: [],
+            borderColor: '#7c4dff',
+            backgroundColor: 'rgba(124, 77, 255, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: isDark ? '#e0e0e0' : '#333'
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 27,
+              ticks: {
+                color: isDark ? '#aaaaaa' : '#666'
+              },
+              grid: {
+                color: isDark ? '#444' : '#e0e0e0'
+              }
+            },
+            x: {
+              ticks: {
+                color: isDark ? '#aaaaaa' : '#666'
+              },
+              grid: {
+                color: isDark ? '#444' : '#e0e0e0'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function initSeverityChart() {
+      const ctx = document.getElementById('severityChart').getContext('2d');
+      const isDark = document.body.classList.contains('dark-mode');
+      
+      severityChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Minimal', 'Mild', 'Moderate', 'Severe'],
+          datasets: [{
+            data: [0, 0, 0, 0],
+            backgroundColor: [
+              '#4caf50',
+              '#ffc107',
+              '#ff9800',
+              '#f44336'
+            ],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: isDark ? '#e0e0e0' : '#333',
+                padding: 20
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartTheme(chart) {
+      const isDark = document.body.classList.contains('dark-mode');
+      const textColor = isDark ? '#e0e0e0' : '#333';
+      const secondaryColor = isDark ? '#aaaaaa' : '#666';
+      const gridColor = isDark ? '#444' : '#e0e0e0';
+
+      chart.options.plugins.legend.labels.color = textColor;
+      if (chart.options.scales) {
+        if (chart.options.scales.y) {
+          chart.options.scales.y.ticks.color = secondaryColor;
+          chart.options.scales.y.grid.color = gridColor;
+        }
+        if (chart.options.scales.x) {
+          chart.options.scales.x.ticks.color = secondaryColor;
+          chart.options.scales.x.grid.color = gridColor;
+        }
+      }
+      chart.update();
+    }
+
+    function loadTestHistory() {
+      const saved = localStorage.getItem('depressionTestHistory');
+      if (saved) {
+        testHistory = JSON.parse(saved);
+        updateDashboard();
+      }
+    }
+
+    function updateDashboard() {
+      const totalTests = testHistory.length;
+      const lastTest = totalTests > 0 ? new Date(testHistory[totalTests - 1].date).toLocaleDateString() : 'Never';
+      const averageScore = totalTests > 0 ? Math.round(testHistory.reduce((sum, test) => sum + test.score, 0) / totalTests) : 0;
+      
+      document.getElementById('total-tests').textContent = totalTests;
+      document.getElementById('last-test').textContent = lastTest;
+      document.getElementById('average-score').textContent = averageScore;
+      
+      updateCharts();
+      updateTestHistoryTable();
+    }
+
+    function updateCharts() {
+      if (testHistory.length > 0) {
+        const labels = testHistory.map(test => new Date(test.date).toLocaleDateString());
+        const scores = testHistory.map(test => test.score);
+        
+        trendsChart.data.labels = labels;
+        trendsChart.data.datasets[0].data = scores;
+        trendsChart.update();
+        
+        const severityCounts = { minimal: 0, mild: 0, moderate: 0, severe: 0 };
+        testHistory.forEach(test => {
+          if (test.score <= 4) severityCounts.minimal++;
+          else if (test.score <= 9) severityCounts.mild++;
+          else if (test.score <= 14) severityCounts.moderate++;
+          else severityCounts.severe++;
+        });
+        
+        severityChart.data.datasets[0].data = [
+          severityCounts.minimal,
+          severityCounts.mild,
+          severityCounts.moderate,
+          severityCounts.severe
+        ];
+        severityChart.update();
+      }
+    }
+
+    function updateTestHistoryTable() {
+      const content = document.getElementById('test-history-content');
+      
+      if (testHistory.length === 0) {
+        content.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>### No Test History</h3>
+            <p>You haven't taken any depression tests yet.<br>Take your first test to start tracking your mental health journey.</p>
+            <button class="btn btn-primary" onclick="newTest()">
+              <i class="fas fa-plus"></i>
+              Take Depression Test
+            </button>
+          </div>
+        `;
+        return;
+      }
+      
+      const tableHTML = `
+        <table class="test-history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Score</th>
+              <th>Severity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${testHistory.map((test, index) => `
+              <tr>
+                <td>${new Date(test.date).toLocaleDateString()}</td>
+                <td>${test.score}/27</td>
+                <td><span class="severity-badge severity-${getSeverityClass(test.score)}">${getSeverityLabel(test.score)}</span></td>
+                <td>
+                  <button class="btn btn-secondary" onclick="viewTest(${index})">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="btn btn-secondary" onclick="deleteTest(${index})">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      
+      content.innerHTML = tableHTML;
+    }
+
+    function getSeverityClass(score) {
+      if (score <= 4) return 'minimal';
+      if (score <= 9) return 'mild';
+      if (score <= 14) return 'moderate';
+      return 'severe';
+    }
+
+    function getSeverityLabel(score) {
+      if (score <= 4) return 'Minimal';
+      if (score <= 9) return 'Mild';
+      if (score <= 14) return 'Moderate';
+      return 'Severe';
+    }
+
+    function newTest() {
+      window.location.href = '/depression';
+    }
+
+    function exportData() {
+      const data = JSON.stringify(testHistory, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'depression_test_history.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function viewAnalytics() {
+      alert('Analytics feature - showing detailed insights...');
+    }
+
+    function filterResults() {
+      alert('Filter feature - coming soon!');
+    }
+
+    function clearHistory() {
+      if (confirm('Are you sure you want to clear all test history? This cannot be undone.')) {
+        testHistory = [];
+        localStorage.removeItem('depressionTestHistory');
+        updateDashboard();
+      }
+    }
+
+    function resetAll() {
+      if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+
+    function viewTest(index) {
+      const test = testHistory[index];
+      alert(`Test Details:
+Date: ${new Date(test.date).toLocaleDateString()}\nScore: ${test.score}/27
+Severity: ${getSeverityLabel(test.score)}`);
+    }
+
+    function deleteTest(index) {
+      if (confirm('Are you sure you want to delete this test?')) {
+        testHistory.splice(index, 1);
+        localStorage.setItem('depressionTestHistory', JSON.stringify(testHistory));
+        updateDashboard();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initCharts();
+      loadTestHistory();
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="eng" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Artist Talent Detector</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        :root {
+            --primary-color: #7c4dff;
+            --secondary-color: #b388ff;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --background-primary: #fff;
+            --background-secondary: #f5f7fb;
+            --background-tertiary: #edf0f7;
+            --ai-message-bg: #f0f4ff;
+            --user-message-bg: #7c4dff;
+            --user-message-text: #fff;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --animation-speed: 0.3s;
+            --border-radius: 12px;
+            --typing-indicator-color: var(--primary-color);
+        }
+        body.dark-mode {
+            --primary-color: #9d74ff;
+            --secondary-color: #b388ff;
+            --text-primary: #e0e0e0;
+            --text-secondary: #aaaaaa;
+            --background-primary: #1a1a1a;
+            --background-secondary: #252525;
+            --background-tertiary: #333333;
+            --ai-message-bg: #2d2d3d;
+            --user-message-bg: #9d74ff;
+            --user-message-text: #fff;
+            --border-color: #444;
+            --shadow-color: rgba(0, 0, 0, 0.6);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            transition: background-color var(--animation-speed), color var(--animation-speed);
+        }
+        body {
+            background-color: var(--background-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--background-primary) 0%, var(--background-secondary) 100%);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .theme-toggle {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 0.7rem 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        .theme-toggle:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 77, 255, 0.3);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 750px;
+            gap: 2rem;
+            align-items: start;
+        }
+        .chat-section {
+            background: var(--background-primary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 8px 30px var(--shadow-color);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .chat-header h3 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: var(--background-tertiary);
+        }
+        .message {
+            display: flex;
+            margin: 25px;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .message.user {
+            justify-content: flex-end;
+        }
+        .message.assistant {
+            justify-content: flex-start;
+        }
+        .message.user {
+            background-color: var(--user-message-bg);
+            color: var(--user-message-text);
+            border-radius: var(--border-radius);
+            max-width: 80%;
+            padding: 12px 16px;
+            margin-left: auto;
+            text-align: right;
+        }
+        .message.assistant {
+            background-color: var(--ai-message-bg);
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            max-width: 80%;
+            padding: 12px 16px;
+            margin-right: auto;
+        }
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+            position: relative;
+            background-color: var(--background-tertiary);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        .chat-input input {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 15px;
+            font-size: 15px;
+            resize: none;
+            max-height: 150px;
+            color: var(--text-primary);
+            outline: none;
+        }
+        .chat-input input::placeholder {
+            color: var(--text-secondary);
+        }
+        .chat-input input:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(124, 77, 255, 0.15);
+        }
+        .chat-send {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        .chat-send:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 77, 255, 0.3);
+        }
+        .main-content {
+            background: var(--background-primary);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: 0 8px 30px var(--shadow-color);
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .test-card {
+            background: var(--background-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transition: all 0.3s ease;
+            border: 2px solid var(--border-color);
+        }
+        .test-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+        .test-card.completed {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+        }
+        .test-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .test-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+        .test-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .test-description {
+            color: var(--text-secondary);
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .test-button {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        .test-button:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+        }
+        .test-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .test-interface {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .test-interface.active {
+            display: block;
+        }
+        .test-info {
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .test-timer {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .test-instructions {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .canvas-container {
+            position: relative;
+            background: var(--background-primary);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        #drawingCanvas {
+            display: block;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .drawing-tools {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--background-tertiary);
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .color-picker:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(124, 77, 255, 0.3);
+        }
+        .brush-size {
+            width: 80px;
+        }
+        .test-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .control-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        .control-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+        }
+        .control-button.primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+        .control-button.primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+        .control-button.secondary {
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+            color: var(--text-primary);
+        }
+        .control-button.danger {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+        .results-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .results-section.active {
+            display: block;
+        }
+        .score-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .overall-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        .score-label {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+        .progress-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, var(--background-secondary) 100%);
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            color: var(--text-secondary);
+        }
+        .chart-container {
+            background: var(--background-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            margin-bottom: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .chart-container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary-color);
+        }
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--border-radius);
+        }
+        .analysis-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .analysis-card {
+            background: var(--background-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .analysis-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+        }
+        .analysis-list {
+            list-style: none;
+            margin: 15px 0;
+            padding-left: 30px;
+            background: linear-gradient(135deg, var(--background-tertiary) 0%, transparent 100%);
+            border-radius: 12px;
+            padding: 20px 30px;
+        }
+        .analysis-list li {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .analysis-list li:hover {
+            background: linear-gradient(135deg, var(--background-secondary) 0%, var(--background-tertiary) 100%);
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .analysis-list li:before {
+            content: '•';
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 18px;
+            position: absolute;
+            left: -15px;
+            top: 8px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin: 1rem auto;
+            }
+            .chat-section {
+                position: static;
+                order: 2;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .tests-grid {
+                grid-template-columns: 1fr;
+            }
+            .progress-stats {
+                gap: 1rem;
+            }
+            .analysis-section {
+                grid-template-columns: 1fr;
+            }
+            .drawing-tools {
+                justify-content: center;
+            }
+            .test-controls {
+                justify-content: center;
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+        .tooltip:hover:after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(124, 77, 255, 0.3);
+        }
+        .message-popup {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+        }
+        .message-popup.error {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--background-tertiary);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .completed-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        .memory-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 100;
+        }
+        .countdown {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+    <body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-palette"></i>
+                <span>Artist Talent Detector</span>
+            </div>
+            <div class="header-controls">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div class="container">
+        <aside class="chat-section">
+            <div class="chat-header">
+                <i class="fas fa-robot"></i>
+                <h3>Master Picasso - Smart Coach</h3>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message assistant">
+                    <p>Hello! I'm Picasso 🎨<br>
+                    I'm ready to guide you on your painting learning journey.<br>
+                    Do you have a question or problem?</p>
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ask your question..." maxlength="500">
+                <button class="chat-send" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <section class="hero">
+                <h1>🧠🎨 Artistic Talent Detection</h1>
+                <p>Intelligent platform for assessing and developing painting and creativity skills</p>
+            </section>
+            <section id="testSelection" class="test-selection">
+                <div class="tests-grid">
+                    <div class="test-card" data-test="stroke_precision">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-pencil-alt"></i>
+                            </div>
+                            <h3 class="test-title">Stroke Precision Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Follow complex paths with maximum precision to assess your hand control skills
+                        </p>
+                        <button class="test-button" onclick="startTest('stroke_precision')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                    <div class="test-card" data-test="color_harmony">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <h3 class="test-title">Color Harmony Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Color shapes based on different emotional states and test your color sense
+                        </p>
+                        <button class="test-button" onclick="startTest('color_harmony')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                    <div class="test-card" data-test="memory_sketch">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3 class="test-title">Visual Memory Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Study images and then recreate them from memory
+                        </p>
+                        <button class="test-button" onclick="startTest('memory_sketch')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                    <div class="test-card" data-test="composition">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-th-large"></i>
+                            </div>
+                            <h3 class="test-title">Composition Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Arrange various elements in a balanced and aesthetically pleasing composition
+                        </p>
+                        <button class="test-button" onclick="startTest('composition')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                    <div class="test-card" data-test="speed_creativity">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <h3 class="test-title">Speed Creativity Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Draw various subjects creatively within a limited time
+                        </p>
+                        <button class="test-button" onclick="startTest('speed_creativity')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                    <div class="test-card" data-test="perspective_mastery">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <h3 class="test-title">Perspective Mastery Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Test your skills in drawing three-dimensional shapes and perspective
+                        </p>
+                        <button class="test-button" onclick="startTest('perspective_mastery')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                    <div class="test-card" data-test="shadow_light">
+                        <div class="test-header">
+                            <div class="test-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h3 class="test-title">Light and Shadow Test</h3>
+                        </div>
+                        <p class="test-description">
+                            Demonstrate your understanding of light, shadow, and volume in this test
+                        </p>
+                        <button class="test-button" onclick="startTest('shadow_light')">
+                            <i class="fas fa-play"></i>
+                            Start Test
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <section id="testInterface" class="test-interface">
+                <div class="test-info">
+                    <div class="test-timer" id="testTimer">⏰ 00:00</div>
+                    <div class="test-instructions" id="testInstructions">
+                        Test instructions will be displayed here
+                    </div>
+                </div>
+                <div class="drawing-tools">
+                    <div class="tool-group">
+                        <label>Color:</label>
+                        <input type="color" class="color-picker" id="colorPicker" value="#000000">
+                    </div>
+                    <div class="tool-group">
+                        <label>Size:</label>
+                        <input type="range" class="brush-size" id="brushSize" min="1" max="20" value="5">
+                        <span id="brushSizeDisplay">5px</span>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="drawingCanvas" width="800" height="600"></canvas>
+                    <canvas class="canvas-overlay" id="overlayCanvas" width="800" height="600"></canvas>
+                    <div id="memoryOverlay" class="memory-overlay hidden">
+                        <div>Study carefully</div>
+                        <div class="countdown" id="memoryCountdown">5</div>
+                    </div>
+                </div>
+                <div class="test-controls">
+                    <button class="control-button primary" onclick="submitTest()">
+                        <i class="fas fa-check"></i>
+                        Submit Test
+                    </button>
+                    <button class="control-button secondary" onclick="clearCanvas()">
+                        <i class="fas fa-eraser"></i>
+                        Clear
+                    </button>
+                    <button class="control-button danger" onclick="backToTests()">
+                        <i class="fas fa-arrow-right"></i>
+                        Back
+                    </button>
+                </div>
+            </section>
+            <section id="resultsSection" class="results-section">
+                <div class="score-display">
+                    <div class="overall-score" id="overallScore">0</div>
+                    <div class="score-label">Overall Artistic Talent Score</div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="completedTests">0</div>
+                        <div class="stat-label">Completed Tests</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="skillLevel">Beginner</div>
+                        <div class="stat-label">Skill Level</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalTime">0</div>
+                        <div class="stat-label">Total Time (Minutes)</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>📊 Artistic Skills Profile</h3>
+                    <img id="skillChart" src="" alt="Skills Chart" class="hidden">
+                    <div id="chartLoading" class="loading"></div>
+                </div>
+                <div class="analysis-section">
+                    <div class="analysis-card">
+                        <div class="analysis-header">
+                            <i class="fas fa-star"></i>
+                            <h3>Strengths</h3>
+                        </div>
+                        <ul class="analysis-list" id="strengthsList">
+                            <li>Analyzing...</li>
+                        </ul>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="analysis-header">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Areas for Improvement</h3>
+                        </div>
+                        <ul class="analysis-list" id="weaknessesList">
+                            <li>Analyzing...</li>
+                        </ul>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="analysis-header">
+                            <i class="fas fa-lightbulb"></i>
+                            <h3>Recommendations</h3>
+                        </div>
+                        <ul class="analysis-list" id="recommendationsList">
+                            <li>Analyzing...</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="test-controls">
+                    <button class="control-button primary" onclick="showDetailedAnalysis()">
+                        <i class="fas fa-robot"></i>
+                        Smart Analysis
+                    </button>
+                    <button class="control-button secondary" onclick="backToTests()">
+                        <i class="fas fa-redo"></i>
+                        New Test
+                    </button>
+                    <button class="control-button danger" onclick="resetAllTests()">
+                        <i class="fas fa-trash"></i>
+                        Delete Results
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        let currentTest = null;
+        let testTimer = null;
+        let testStartTime = null;
+        let canvas = null;
+        let ctx = null;
+        let overlayCanvas = null;
+        let overlayCtx = null;
+        let isDrawing = false;
+        let drawingData = {
+            paths: [],
+            colors: [],
+            currentPath: []
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCanvas();
+            setupEventListeners();
+            updateTestCards();
+            loadTheme();
+        });
+
+        function initializeCanvas() {
+            canvas = document.getElementById('drawingCanvas');
+            ctx = canvas.getContext('2d');
+            overlayCanvas = document.getElementById('overlayCanvas');
+            overlayCtx = overlayCanvas.getContext('2d');
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function setupEventListeners() {
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            document.getElementById('brushSize').addEventListener('input', function(e) {
+                document.getElementById('brushSizeDisplay').textContent = e.target.value + 'px';
+            });
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addMessageToChat('user', message);
+            input.value = '';
+
+            const loadingDiv = addMessageToChat('assistant', '<div class="loading"></div>');
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        test_context: currentTest?.type
+                    })
+                });
+
+                const data = await response.json();
+                
+                loadingDiv.remove();
+                
+                if (data.response) {
+                    addMessageToChat('assistant', data.response);
+                } else {
+                    addMessageToChat('assistant', 'Sorry, an error occurred. Please try again.');
+                }
+            } catch (error) {
+                loadingDiv.remove();
+                addMessageToChat('assistant', 'Error communicating with the server. Please check your internet connection.');
+            }
+        }
+
+        function addMessageToChat(sender, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<p>${content}</p>`;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        async function startTest(testType) {
+            try {
+                const response = await fetch('/start_test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ test_type: testType })
+                });
+
+                const testData = await response.json();
+                currentTest = testData;
+                
+                document.getElementById('testSelection').classList.remove('active');
+                document.getElementById('testSelection').style.display = 'none';
+                document.getElementById('testInterface').classList.add('active');
+                document.getElementById('testInterface').style.display = 'block';
+                
+                setupTest(testData);
+                startTestTimer(testData.time_limit);
+                
+                clearCanvas();
+                
+            } catch (error) {
+                showMessage('Error starting test', 'error');
+            }
+        }
+
+        function setupTest(testData) {
+            document.getElementById('testInstructions').textContent = testData.instructions;
+            
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            
+            switch(testData.type) {
+                case 'stroke_precision':
+                    drawTargetPath(testData.target_path);
+                    break;
+                case 'color_harmony':
+                    drawShapesToColor(testData.shapes);
+                    break;
+                case 'memory_sketch':
+                    showMemoryPattern(testData);
+                    break;
+                case 'composition':
+                    showCompositionGuide(testData);
+                    break;
+                case 'speed_creativity':
+                    break;
+                case 'perspective_mastery':
+                    drawPerspectiveGuides(testData);
+                    break;
+                case 'shadow_light':
+                    drawLightingSetup(testData);
+                    break;
+            }
+        }
+
+        function drawTargetPath(path) {
+            overlayCtx.strokeStyle = '#3498db';
+            overlayCtx.lineWidth = 3;
+            overlayCtx.setLineDash([5, 5]);
+            
+            overlayCtx.beginPath();
+            for (let i = 0; i < path.length; i++) {
+                if (i === 0) {
+                    overlayCtx.moveTo(path[i][0], path[i][1]);
+                } else {
+                    overlayCtx.lineTo(path[i][0], path[i][1]);
+                }
+            }
+            overlayCtx.stroke();
+            overlayCtx.setLineDash([]);
+        }
+
+        function drawShapesToColor(shapes) {
+            overlayCtx.strokeStyle = '#2c3e50';
+            overlayCtx.lineWidth = 2;
+            overlayCtx.fillStyle = 'transparent';
+            
+            shapes.forEach(shape => {
+                const [x, y] = shape.position;
+                const size = shape.size;
+                
+                overlayCtx.beginPath();
+                switch(shape.type) {
+                    case 'circle':
+                        overlayCtx.arc(x, y, size/2, 0, 2 * Math.PI);
+                        break;
+                    case 'square':
+                        overlayCtx.rect(x - size/2, y - size/2, size, size);
+                        break;
+                    case 'triangle':
+                        overlayCtx.moveTo(x, y - size/2);
+                        overlayCtx.lineTo(x - size/2, y + size/2);
+                        overlayCtx.lineTo(x + size/2, y + size/2);
+                        overlayCtx.closePath();
+                        break;
+                }
+                overlayCtx.stroke();
+            });
+        }
+
+        function showMemoryPattern(testData) {
+            const overlay = document.getElementById('memoryOverlay');
+            const countdown = document.getElementById('memoryCountdown');
+            
+            drawMemoryShapes(testData.shapes);
+            
+            overlay.classList.remove('hidden');
+            
+            let timeLeft = testData.display_time;
+            countdown.textContent = timeLeft;
+            
+            const countdownInterval = setInterval(() => {
+                timeLeft--;
+                countdown.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    overlay.classList.add('hidden');
+                    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+                }
+            }, 1000);
+        }
+
+        function drawMemoryShapes(shapes) {
+            shapes.forEach(shape => {
+                const [x, y] = shape.position;
+                const size = shape.size;
+                
+                overlayCtx.fillStyle = shape.color;
+                overlayCtx.beginPath();
+                
+                switch(shape.type) {
+                    case 'circle':
+                        overlayCtx.arc(x, y, size/2, 0, 2 * Math.PI);
+                        break;
+                    case 'square':
+                        overlayCtx.rect(x - size/2, y - size/2, size, size);
+                        break;
+                    case 'triangle':
+                        overlayCtx.moveTo(x, y - size/2);
+                        overlayCtx.lineTo(x - size/2, y + size/2);
+                        overlayCtx.lineTo(x + size/2, y + size/2);
+                        overlayCtx.closePath();
+                        break;
+                    case 'diamond':
+                        overlayCtx.moveTo(x, y - size/2);
+                        overlayCtx.lineTo(x + size/2, y);
+                        overlayCtx.lineTo(x, y + size/2);
+                        overlayCtx.lineTo(x - size/2, y);
+                        overlayCtx.closePath();
+                                                break;
+                }
+                overlayCtx.fill();
+            });
+        }
+
+        function showCompositionGuide(testData) {
+            overlayCtx.strokeStyle = 'rgba(52, 152, 219, 0.3)';
+            overlayCtx.lineWidth = 1;
+            overlayCtx.setLineDash([3, 3]);
+            
+            overlayCtx.beginPath();
+            overlayCtx.moveTo(canvas.width/3, 0);
+            overlayCtx.lineTo(canvas.width/3, canvas.height);
+            overlayCtx.moveTo(2*canvas.width/3, 0);
+            overlayCtx.lineTo(2*canvas.width/3, canvas.height);
+            
+            overlayCtx.moveTo(0, canvas.height/3);
+            overlayCtx.lineTo(canvas.width, canvas.height/3);
+            overlayCtx.moveTo(0, 2*canvas.height/3);
+            overlayCtx.lineTo(canvas.width, 2*canvas.height/3);
+            overlayCtx.stroke();
+            overlayCtx.setLineDash([]);
+            
+            overlayCtx.fillStyle = 'rgba(231, 76, 60, 0.7)';
+            overlayCtx.font = '16px Vazirmatn';
+            overlayCtx.textAlign = 'center';
+            
+            testData.elements.forEach((element, index) => {
+                const y = 50 + (index * 30);
+                overlayCtx.fillText(`${element.type} (${element.suggested_size}px)`, canvas.width - 100, y);
+            });
+        }
+
+        function drawPerspectiveGuides(testData) {
+            overlayCtx.strokeStyle = 'rgba(155, 89, 182, 0.5)';
+            overlayCtx.lineWidth = 2;
+            overlayCtx.setLineDash([5, 10]);
+            
+            if (testData.guide_lines) {
+                overlayCtx.beginPath();
+                testData.guide_lines.forEach((point, index) => {
+                    if (index === 0) {
+                        overlayCtx.moveTo(point[0], point[1]);
+                    } else {
+                        overlayCtx.lineTo(point[0], point[1]);
+                    }
+                });
+                overlayCtx.stroke();
+            }
+            overlayCtx.setLineDash([]);
+        }
+
+        function drawLightingSetup(testData) {
+            const lightPos = testData.light_source.position;
+            overlayCtx.fillStyle = '#f39c12';
+            overlayCtx.beginPath();
+            overlayCtx.arc(lightPos[0], lightPos[1], 15, 0, 2 * Math.PI);
+            overlayCtx.fill();
+            
+            overlayCtx.strokeStyle = 'rgba(243, 156, 18, 0.3)';
+            overlayCtx.lineWidth = 1;
+            
+            for (let angle = 0; angle < 360; angle += 30) {
+                const rad = angle * Math.PI / 180;
+                const endX = lightPos[0] + Math.cos(rad) * 100;
+                const endY = lightPos[1] + Math.sin(rad) * 100;
+                
+                overlayCtx.beginPath();
+                overlayCtx.moveTo(lightPos[0], lightPos[1]);
+                overlayCtx.lineTo(endX, endY);
+                overlayCtx.stroke();
+            }
+            
+            overlayCtx.strokeStyle = '#2c3e50';
+            overlayCtx.lineWidth = 2;
+            overlayCtx.fillStyle = 'rgba(236, 240, 241, 0.5)';
+            
+            testData.objects.forEach(obj => {
+                const [x, y] = obj.position;
+                const size = obj.size;
+                
+                overlayCtx.beginPath();
+                switch(obj.type) {
+                    case 'sphere':
+                        overlayCtx.arc(x, y, size, 0, 2 * Math.PI);
+                        break;
+                    case 'cube':
+                        overlayCtx.rect(x - size, y - size, size * 2, size * 2);
+                        break;
+                    case 'cylinder':
+                        overlayCtx.ellipse(x, y, size, size * 1.5, 0, 0, 2 * Math.PI);
+                        break;
+                }
+                overlayCtx.fill();
+                overlayCtx.stroke();
+            });
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            drawingData.currentPath = [];
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            drawingData.currentPath.push([x, y]);
+            
+            ctx.strokeStyle = document.getElementById('colorPicker').value;
+            ctx.lineWidth = document.getElementById('brushSize').value;
+            
+            const currentColor = document.getElementById('colorPicker').value;
+            if (!drawingData.colors.includes(currentColor)) {
+                drawingData.colors.push(currentColor);
+            }
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            drawingData.currentPath.push([x, y]);
+        }
+
+        function stopDrawing() {
+            if (isDrawing) {
+                isDrawing = false;
+                if (drawingData.currentPath.length > 0) {
+                    drawingData.paths.push([...drawingData.currentPath]);
+                    drawingData.currentPath = [];
+                }
+            }
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 
+                                             e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawingData = {
+                paths: [],
+                colors: [],
+                currentPath: []
+            };
+        }
+
+        function startTestTimer(timeLimit) {
+            testStartTime = Date.now();
+            let timeRemaining = timeLimit;
+            
+            testTimer = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay(timeRemaining);
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(testTimer);
+                    autoSubmitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            const display = `⏰ ${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+            document.getElementById('testTimer').textContent = display;
+            
+            if (seconds <= 10) {
+                document.getElementById('testTimer').style.color = '#e74c3c';
+                document.getElementById('testTimer').classList.add('pulse');
+            } else if (seconds <= 30) {
+                document.getElementById('testTimer').style.color = '#f39c12';
+            }
+        }
+
+        function stopTestTimer() {
+            if (testTimer) {
+                clearInterval(testTimer);
+                testTimer = null;
+            }
+        }
+
+        async function submitTest() {
+            if (!currentTest) return;
+            
+            stopTestTimer();
+            
+            const testData = prepareTestData();
+            
+            try {
+                const response = await fetch('/submit_test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const result = await response.json();
+                
+                showTestResult(result);
+                updateTestCards();
+                
+            } catch (error) {
+                showMessage('Error starting test', 'error');
+            }
+        }
+
+        function autoSubmitTest() {
+            showMessage('Testing time has expired - Auto-submit', 'warning');
+            submitTest();
+        }
+
+        function prepareTestData() {
+            const testType = currentTest.type;
+            let data = {};
+            
+            switch(testType) {
+                case 'stroke_precision':
+                    data.user_path = drawingData.paths.flat();
+                    break;
+                case 'color_harmony':
+                    data.colors = drawingData.colors;
+                    break;
+                case 'memory_sketch':
+                    data.shapes = extractShapesFromDrawing();
+                    break;
+                case 'composition':
+                    data.elements = extractElementsFromDrawing();
+                    break;
+                case 'speed_creativity':
+                    data.drawing_data = {
+                        paths: drawingData.paths,
+                        colors: drawingData.colors,
+                        time_taken: (Date.now() - testStartTime) / 1000
+                    };
+                    break;
+                case 'perspective_mastery':
+                    data.elements = extractElementsFromDrawing();
+                    break;
+                case 'shadow_light':
+                    data.elements = extractElementsFromDrawing();
+                    break;
+            }
+            
+            return data;
+        }
+
+        function extractShapesFromDrawing() {
+            const shapes = [];
+            drawingData.paths.forEach((path, index) => {
+                if (path.length > 5) {
+                    const bounds = getPathBounds(path);
+                    shapes.push({
+                        type: guessShapeType(path),
+                        position: [(bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2],
+                        size: Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY),
+                        color: drawingData.colors[index % drawingData.colors.length] || '#000000'
+                    });
+                }
+            });
+            return shapes;
+        }
+
+        function extractElementsFromDrawing() {
+            const elements = [];
+            drawingData.paths.forEach(path => {
+                if (path.length > 3) {
+                    const bounds = getPathBounds(path);
+                    elements.push({
+                        position: [(bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2],
+                        size: Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY),
+                        type: 'drawing_element'
+                    });
+                }
+            });
+            return elements;
+        }
+
+        function getPathBounds(path) {
+            const xs = path.map(p => p[0]);
+            const ys = path.map(p => p[1]);
+            return {
+                minX: Math.min(...xs),
+                maxX: Math.max(...xs),
+                minY: Math.min(...ys),
+                maxY: Math.max(...ys)
+            };
+        }
+
+        function guessShapeType(path) {
+            const bounds = getPathBounds(path);
+            const width = bounds.maxX - bounds.minX;
+            const height = bounds.maxY - bounds.minY;
+            const ratio = width / height;
+            
+            if (Math.abs(ratio - 1) < 0.2) {
+                return 'circle'; 
+            } else if (ratio > 1.5) {
+                return 'rectangle';
+            } else {
+                return 'triangle';
+            }
+        }
+
+        function showTestResult(result) {
+            const score = Math.round(result.score);
+            const feedback = result.feedback;
+            
+            showMessage(`Rating: ${score}/100 - ${feedback}`, score >= 70 ? 'success' : 'info', 5000);
+            
+            addMessageToChat('assistant', `🎯 Test result:\Score: ${score}/100\n\n${feedback}\n\n  Ask questions for further improvement!`);
+        }
+
+        // Results Functions
+        async function loadResults() {
+            try {
+                const response = await fetch('/get_results');
+                const data = await response.json();
+                
+                displayResults(data);
+                
+            } catch (error) {
+                console.error('Error loading results:', error);
+            }
+        }
+
+        function displayResults(data) {
+            const results = data.results;
+            const analysis = data.analysis;
+            
+            document.getElementById('overallScore').textContent = Math.round(analysis.overall_score);
+            document.getElementById('completedTests').textContent = analysis.completed_tests;
+            document.getElementById('skillLevel').textContent = analysis.level;
+            
+            const totalTime = Object.values(results).reduce((sum, result) => {
+                return sum + (result.time_taken || 0);
+            }, 0);
+            document.getElementById('totalTime').textContent = Math.round(totalTime / 60);
+            
+            if (data.chart) {
+                const chartImg = document.getElementById('skillChart');
+                chartImg.src = 'data:image/png;base64,' + data.chart;
+                chartImg.classList.remove('hidden');
+                document.getElementById('chartLoading').style.display = 'none';
+            }
+            
+            displayAnalysisLists(analysis);
+            
+            document.getElementById('testInterface').style.display = 'none';
+            document.getElementById('testSelection').style.display = 'none';
+            document.getElementById('resultsSection').classList.add('active');
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+
+        function displayAnalysisLists(analysis) {
+            const strengthsList = document.getElementById('strengthsList');
+            strengthsList.innerHTML = '';
+            if (analysis.strengths.length > 0) {
+                analysis.strengths.forEach(strength => {
+                    const li = document.createElement('li');
+                    li.textContent = strength;
+                    strengthsList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'Do more tests.';
+                strengthsList.appendChild(li);
+            }
+            
+            // Weaknesses
+            const weaknessesList = document.getElementById('weaknessesList');
+            weaknessesList.innerHTML = '';
+            if (analysis.weaknesses.length > 0) {
+                analysis.weaknesses.forEach(weakness => {
+                    const li = document.createElement('li');
+                    li.textContent = weakness;
+                    weaknessesList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'No specific weaknesses observed';
+                weaknessesList.appendChild(li);
+            }
+            
+            // Recommendations
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = '';
+            analysis.recommendations.forEach(recommendation => {
+                const li = document.createElement('li');
+                li.textContent = recommendation;
+                recommendationsList.appendChild(li);
+            });
+        }
+
+        async function showDetailedAnalysis() {
+            try {
+                const response = await fetch('/generate_chat_analysis', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.analysis_text) {
+                    addMessageToChat('assistant', data.analysis_text);
+                    document.querySelector('.chat-section').scrollIntoView({ behavior: 'smooth' });
+                }
+                
+            } catch (error) {
+                showMessage('Error generating analysis', 'error');
+            }
+        }
+
+        function backToTests() {
+            stopTestTimer();
+            
+            currentTest = null;
+            
+            document.getElementById('testTimer').textContent = '⏰ 00:00';
+            document.getElementById('testTimer').style.color = '';
+            document.getElementById('testTimer').classList.remove('pulse');
+            
+            document.getElementById('testInterface').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('testSelection').style.display = 'block';
+            
+            clearCanvas();
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            
+            updateTestCards();
+        }
+
+        async function updateTestCards() {
+            try {
+                const response = await fetch('/get_remaining_tests');
+                const data = await response.json();
+                
+                document.querySelectorAll('.test-card').forEach(card => {
+                    const testType = card.dataset.test;
+                    const isCompleted = data.remaining_tests.find(test => test.key === testType) === undefined;
+                    
+                    if (isCompleted) {
+                        card.classList.add('completed');
+                        card.querySelector('.test-button').textContent = '✅ Completed';
+                        card.querySelector('.test-button').disabled = false; 
+                    }
+                });
+                
+                if (data.completed_count > 0) {
+                    addResultsButton();
+                }
+                
+            } catch (error) {
+                console.error('Error updating test cards:', error);
+            }
+        }
+
+        function addResultsButton() {
+            if (document.getElementById('showResultsButton')) return;
+            
+            const testsGrid = document.querySelector('.tests-grid');
+            const button = document.createElement('div');
+            button.id = 'showResultsButton';
+            button.className = 'test-card';
+            button.innerHTML = `
+                <div class="test-header">
+                    <div class="test-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="test-title">View results</h3>
+                </div>
+                <p class="test-description">
+                    View the results of your tests and analyze your artistic talent.
+                </p>
+                <button class="test-button" onclick="loadResults()">
+                    <i class="fas fa-chart-line"></i>
+                    Show results
+                </button>
+            `;
+            testsGrid.appendChild(button);
+        }
+
+        async function resetAllTests() {
+            if (!confirm('Are you sure you want to delete all results?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/reset_tests', {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    showMessage('Results successfully deleted', 'success');
+                    backToTests();
+                    
+                    document.querySelectorAll('.test-card').forEach(card => {
+                        card.classList.remove('completed');
+                        const button = card.querySelector('.test-button');
+                        if (button) {
+                            button.textContent = 'Start test';
+                            button.disabled = false;
+                        }
+                    });
+                    
+                    const resultsButton = document.getElementById('showResultsButton');
+                    if (resultsButton) {
+                        resultsButton.remove();
+                    }
+                }
+                
+            } catch (error) {
+                showMessage('Error deleting results', 'error');
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.classList.toggle('dark-mode');
+            
+            const button = document.querySelector('.theme-toggle');
+            if (isDark) {
+                button.innerHTML = '<i class="fas fa-sun"></i><span>day Mood</span>';
+            } else {
+                button.innerHTML = '<i class="fas fa-moon"></i><span>Night mode</span>';
+            }
+            
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                const button = document.querySelector('.theme-toggle');
+                button.innerHTML = '<i class="fas fa-sun"></i><span>day Mood</span>';
+            }
+        }
+
+        // Utility Functions
+        function showMessage(text, type = 'info', duration = 3000) {
+            const popup = document.createElement('div');
+            popup.className = `message-popup ${type}`;
+            popup.textContent = text;
+            
+            document.body.appendChild(popup);
+            
+            setTimeout(() => {
+                popup.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => {
+                    popup.remove();
+                }, 300);
+            }, duration);
+        }
+
+        window.addEventListener('error', function(e) {
+            console.error('JavaScript Error:', e.error);
+            showMessage('An error occurred. Please refresh the page.', 'error');
+        });
+
+        document.getElementById('drawingCanvas').addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        setInterval(() => {
+            if (currentTest && drawingData.paths.length > 0) {
+                localStorage.setItem('currentDrawing', JSON.stringify(drawingData));
+            }
+        }, 5000);
+
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('currentDrawing');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.paths && data.paths.length > 0) {
+                        if (confirm('An unfinished painting was found. Would you like to restore it?')) {
+                            drawingData = data;
+                            redrawCanvas();
+                        }
+                        localStorage.removeItem('currentDrawing');
+                    }
+                } catch (e) {
+                    console.error('Error loading saved drawing:', e);
+                }
+            }
+        });
+
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawingData.paths.forEach((path, pathIndex) => {
+                if (path.length > 0) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = drawingData.colors[pathIndex % drawingData.colors.length] || '#000000';
+                    ctx.lineWidth = 5; 
+                    
+                    ctx.moveTo(path[0][0], path[0][1]);
+                    for (let i = 1; i < path.length; i++) {
+                        ctx.lineTo(path[i][0], path[i][1]);
+                    }
+                    ctx.stroke();
+                }
+            });
+        }
+    </script>
+</body>
+</html>```
+
+
